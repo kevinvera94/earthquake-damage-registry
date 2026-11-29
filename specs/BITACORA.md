@@ -78,3 +78,4 @@
 | T-22a | Revisión de pruebas y cobertura | David Calambas | Pendiente | — | — |
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
+| T-05 | Autenticación en el backend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | En curso | 2026-11-29 | — |
