@@ -289,6 +289,15 @@ def test_create_person_blank_name_returns_422(
     assert response.status_code == 422
 
 
+def test_create_person_unknown_field_returns_422(
+    client: TestClient, inspector: Profile, make_building: Callable[..., Building]
+) -> None:
+    # `age` lo calcula el backend (RN-07): enviarlo es un error del cliente
+    response = client.post(f"/api/buildings/{make_building().id}/people", json=_payload(age=30))
+
+    assert response.status_code == 422
+
+
 def test_create_person_unknown_building_returns_404(client: TestClient, inspector: Profile) -> None:
     response = client.post(f"/api/buildings/{uuid.uuid4()}/people", json=_payload())
 
@@ -415,6 +424,21 @@ def test_update_person_null_required_field_returns_422(
     person = make_person()
 
     response = client.patch(f"/api/people/{person.id}", json={field: None})
+
+    assert response.status_code == 422
+
+
+def test_update_person_building_id_returns_422(
+    client: TestClient,
+    inspector: Profile,
+    make_person: Callable[..., Person],
+    make_building: Callable[..., Building],
+) -> None:
+    person = make_person()
+
+    response = client.patch(
+        f"/api/people/{person.id}", json={"building_id": str(make_building().id)}
+    )
 
     assert response.status_code == 422
 
