@@ -53,7 +53,10 @@ def _unique_conditions(
 
 
 class PersonCreate(BaseModel):
-    """RF-03-01: persona nueva en una edificación."""
+    """RF-03-01: persona nueva en una edificación. Campos desconocidos → 422 (`building_id`
+    va en la ruta; `age` y `age_range` los calcula el backend, RN-07)."""
+
+    model_config = ConfigDict(extra="forbid")
 
     first_names: Name
     last_names: Name
@@ -79,7 +82,10 @@ class PersonCreate(BaseModel):
 
 class PersonUpdate(BaseModel):
     """RF-03-04: edición parcial. La coherencia entre tipo y número de documento se valida en el
-    servicio, sobre el resultado de aplicar el cambio a la persona guardada."""
+    servicio, sobre el resultado de aplicar el cambio a la persona guardada. Campos desconocidos
+    → 422: la persona no cambia de edificación."""
+
+    model_config = ConfigDict(extra="forbid")
 
     first_names: Name | None = None
     last_names: Name | None = None
