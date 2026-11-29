@@ -10,7 +10,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth import get_current_user
 from app.enums import Sticker, UserRole
+from app.main import app
 from app.models import Building, Inspection, Profile
 
 SEPT_1 = datetime(2026, 9, 1, 15, 0, tzinfo=timezone.utc)
@@ -331,6 +333,24 @@ def test_create_inspection_unknown_building_returns_404(
     assert response.status_code == 404
     assert response.json() == {"detail": "La edificación no existe."}
     assert count_inspections(db_session) == 0
+
+
+def test_create_inspection_user_without_profile_returns_404_and_saves_nothing(
+    client: TestClient, make_building: Callable[..., Building], db_session: Session
+) -> None:
+    """La FK del inspector falla → error de dominio, no 500. La inspección y el sticker vigente
+    van en la misma transacción: no queda ninguno de los dos (DATA-MODEL §4.1)."""
+    ghost = Profile(id=uuid.uuid4(), full_name="Sin Perfil", email="x@example.com")
+    app.dependency_overrides[get_current_user] = lambda: ghost
+    building = make_building()
+
+    response = client.post(inspections_url(building.id), json=inspection_payload())
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "El usuario de la sesión no tiene un perfil registrado."}
+    assert count_inspections(db_session) == 0
+    db_session.refresh(building)
+    assert building.current_sticker is None
 
 
 def test_create_inspection_without_user_is_rejected(
