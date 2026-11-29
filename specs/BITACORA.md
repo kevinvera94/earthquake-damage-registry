@@ -55,7 +55,7 @@
 | T-02 | Esqueleto del frontend y archivos compartidos (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #10 |
 | T-07 | API de edificaciones *(referencia)* | Valentina Sepúlveda | En curso | 2026-11-27 | — |
 | T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Pendiente | — | — |
-| T-08 | API de inspecciones | Valentina Sepúlveda | Pendiente | — | — |
+| T-08 | API de inspecciones | Valentina Sepúlveda | En curso | 2026-11-29 | — |
 | T-11 | UI: ficha e inspección | Valentina Sepúlveda | Pendiente | — | — |
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Pendiente | — | — |
 | T-15 | UI de consulta | Valentina Sepúlveda | Pendiente | — | — |
