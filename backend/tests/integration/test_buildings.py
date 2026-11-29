@@ -222,12 +222,8 @@ def test_create_building_with_sticker_returns_422(
     assert count_buildings(db_session) == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Pendiente de T-05: hoy get_current_user responde 403 a toda petición sin override",
-)
 def test_create_building_without_token_returns_401(client: TestClient) -> None:
-    """RN-10 / API §1: sin token → 401. Al fusionar T-05 esta prueba pasa y se quita el xfail."""
+    """RN-10 / API §1: sin token → 401."""
     response = client.post("/api/buildings", json=building_payload())
 
     assert response.status_code == 401
