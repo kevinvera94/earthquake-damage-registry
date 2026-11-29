@@ -69,9 +69,9 @@
 | T-01b | Infraestructura de pruebas (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #13 |
 | T-04b | Despliegue del backend y del frontend (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #14, #15 |
 | T-04c | Pipeline CI/CD y protección de `main` (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #16 |
-| T-04d | Verificación post-despliegue y mantener activo | David Calambas | Pendiente | — | — |
+| T-04d | Verificación post-despliegue y mantener activo | David Calambas | Finalizado | 2026-11-26 | #20 |
 | T-04e | Runbook de despliegue y reversión | David Calambas | Pendiente | — | — |
-| T-09 | API de personas | David Calambas | Pendiente | — | — |
+| T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
 | T-12 | UI: personas | David Calambas | Pendiente | — | — |
 | T-18 | Exportación a PDF | David Calambas | Pendiente | — | — |
 | T-21 | Carga de datos en producción | David Calambas | Pendiente | — | — |
