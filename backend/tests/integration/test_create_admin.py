@@ -65,6 +65,19 @@ def test_ensure_admin_twice_does_nothing_the_second_time(db_session: Session) ->
     assert _profiles(db_session) == 1
 
 
+def test_ensure_admin_existing_profile_with_other_case_does_nothing(
+    db_session: Session, make_profile: Callable[..., Profile]
+) -> None:
+    existing = make_profile(email="Admin@Demo.test", role=UserRole.ADMIN)
+    api = FakeAdminApi()
+
+    profile, created = ensure_admin(db_session, api, "admin@demo.test", "clave", "Ana Admin")
+
+    assert created is False
+    assert profile.id == existing.id
+    assert api.created == []
+
+
 def test_ensure_admin_reuses_existing_auth_user(db_session: Session) -> None:
     """Usuario ya creado en Supabase Auth pero sin perfil: se le crea el perfil con su `id`."""
     auth_id = uuid.uuid4()
@@ -91,3 +104,21 @@ def test_ensure_admin_profile_insert_fails_deletes_created_auth_user(
         ensure_admin(db_session, api, "otro@demo.test", "clave", "Ana Admin")
 
     assert api.deleted == [taken.id]
+
+
+def test_ensure_admin_failed_compensation_keeps_original_error(
+    db_session: Session, make_profile: Callable[..., Profile]
+) -> None:
+    """Si borrar el usuario de Auth también falla, se ve el error del insert, no el del borrado."""
+    api = FakeAdminApi()
+    taken = make_profile()
+    db_session.expunge(taken)
+    api.create_user = lambda email, password: taken.id  # type: ignore[method-assign]
+
+    def _fail(user_id: uuid.UUID) -> None:
+        raise RuntimeError("Admin API caída")
+
+    api.delete_user = _fail  # type: ignore[method-assign]
+
+    with pytest.raises(IntegrityError):
+        ensure_admin(db_session, api, "otro@demo.test", "clave", "Ana Admin")

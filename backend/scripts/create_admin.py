@@ -21,7 +21,7 @@ import urllib.request
 import uuid
 from typing import Any, Protocol
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -86,7 +86,8 @@ def ensure_admin(
 ) -> tuple[Profile, bool]:
     """Devuelve el perfil del administrador y si lo creó en esta ejecución."""
     email = email.strip().lower()
-    existing = db.scalar(select(Profile).where(Profile.email == email))
+    # Sin distinguir mayúsculas: un perfil guardado como "Admin@..." también cuenta
+    existing = db.scalar(select(Profile).where(func.lower(Profile.email) == email))
     if existing is not None:
         return existing, False
 
@@ -102,7 +103,14 @@ def ensure_admin(
     except Exception:
         db.rollback()
         if created_in_auth:
-            api.delete_user(user_id)
+            try:
+                api.delete_user(user_id)
+            except Exception:
+                # No ocultar el error original: avisar que el usuario quedó huérfano en Auth
+                print(
+                    f"No se pudo borrar el usuario {user_id} de Supabase Auth: bórrelo a mano.",
+                    file=sys.stderr,
+                )
         raise
     return profile, True
 
@@ -134,14 +142,21 @@ def main() -> int:
             f"Supabase respondió {exc.code}: {exc.read().decode(errors='replace')}", file=sys.stderr
         )
         return 1
+    except urllib.error.URLError as exc:
+        print(f"No fue posible conectar con Supabase: {exc.reason}", file=sys.stderr)
+        return 1
 
     if created:
         print(f"Administrador creado: {profile.email} ({profile.id})")
-    else:
+        return 0
+    if profile.role != UserRole.ADMIN or not profile.is_active:
         print(
-            f"Ya existía un perfil con ese correo: {profile.email} (rol {profile.role}). "
-            "Sin cambios."
+            f"El correo {profile.email} ya tiene un perfil que no es un administrador activo "
+            f"(rol {profile.role}, activo: {profile.is_active}). No se cambió nada.",
+            file=sys.stderr,
         )
+        return 1
+    print(f"Ya existía el administrador {profile.email}. Sin cambios.")
     return 0
 
 
