@@ -1,6 +1,7 @@
 // Validaciones de formularios, una función pura por regla y con pruebas en Vitest
 // (CODING-STANDARDS §2.3, TESTING §3.1). Las agrega cada módulo: T-10 (edificación), T-11
 // (inspección), T-12 (persona), T-13b (usuario).
+import { fromDateTimeInput } from './format';
 
 // ---------------------------------------------------------------------------
 // Edificación (T-10, MOD-02). Implementación de referencia: cada módulo agrega su bloque así
@@ -61,4 +62,64 @@ export function toBuildingPayload(values, { includeCode = true } = {}) {
     has_leasing: Boolean(values.has_leasing),
   };
   return includeCode ? { cadastral_code: values.cadastral_code.trim(), ...payload } : payload;
+}
+
+// ---------------------------------------------------------------------------
+// Inspección (T-11, MOD-02)
+// ---------------------------------------------------------------------------
+
+// RF-02-04 CA-2: no antes del sismo (10-ago-2026, medianoche en Colombia), como el backend.
+// Sirve también de `min` del campo de fecha
+export const EARTHQUAKE_DATE_INPUT = '2026-08-10T00:00';
+const EARTHQUAKE_AT = new Date(fromDateTimeInput(EARTHQUAKE_DATE_INPUT));
+
+/** RF-02-04 CA-2: fecha-hora válida, ni anterior al sismo ni futura (`now` para probarla). */
+export function validateInspectedAt(value, now = new Date()) {
+  const iso = fromDateTimeInput(value);
+  if (!iso) return 'Indique la fecha y la hora.';
+  const inspectedAt = new Date(iso);
+  if (inspectedAt < EARTHQUAKE_AT) {
+    return 'La fecha no puede ser anterior al sismo (10 de agosto de 2026).';
+  }
+  if (inspectedAt > now) return 'La fecha no puede ser futura.';
+  return '';
+}
+
+/** Valida el formulario de inspección. Devuelve `{ campo: mensaje }`; vacío si está bien. */
+export function validateInspection(values, now = new Date()) {
+  const errors = {};
+  const dateError = validateInspectedAt(values.inspected_at, now);
+  if (dateError) errors.inspected_at = dateError;
+  if (!values.sticker) errors.sticker = 'Elija el sticker que instaló.';
+  return errors;
+}
+
+/**
+ * Cuerpo para la API (API §3.3). La fecha va con la zona de Colombia; observaciones en blanco
+ * no se envían. El inspector no va: es el usuario de la sesión (RF-02-04 CA-1).
+ */
+export function toInspectionPayload(values) {
+  const notes = values.notes?.trim();
+  return {
+    inspected_at: fromDateTimeInput(values.inspected_at),
+    sticker: values.sticker,
+    notes: notes || null,
+  };
+}
+
+/**
+ * RF-02-05 CA-1 / RN-02: id de la inspección que dio el sticker vigente. Es la de
+ * `last_inspection_at`; si varias comparten esa fecha, la última registrada (el backend la toma
+ * con `>=`). `null` si la edificación no tiene inspecciones.
+ */
+export function currentInspectionId(building) {
+  if (!building?.last_inspection_at) return null;
+  const last = new Date(building.last_inspection_at).getTime();
+  const candidates = building.inspections.filter(
+    (inspection) => new Date(inspection.inspected_at).getTime() === last,
+  );
+  if (!candidates.length) return null;
+  return candidates.reduce((newest, inspection) =>
+    new Date(inspection.created_at) > new Date(newest.created_at) ? inspection : newest,
+  ).id;
 }
