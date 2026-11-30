@@ -2,6 +2,14 @@
 // recursos copian esta forma (una función por endpoint, sin lógica de interfaz).
 import { api } from './client';
 
+/**
+ * RF-04-01 y RF-04-02: consulta con filtros (API §3.2). `query` viene de `toApiQuery` en
+ * `lib/filters.js`. Responde `{ items, total, page, page_size }`.
+ */
+export function searchBuildings(query) {
+  return api.get('/api/buildings', query);
+}
+
 /** RF-02-01: busca por código catastral exacto. Si no existe lanza `ApiError` con status 404. */
 export function lookupBuilding(cadastralCode) {
   return api.get('/api/buildings/lookup', { cadastral_code: cadastralCode });
