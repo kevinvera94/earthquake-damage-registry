@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from app.errors import BusinessRuleError, ConflictError
-from app.supabase_admin import SupabaseAdminApi, get_supabase_admin
+from app.errors import BusinessRuleError, ConflictError, NotFoundError
+from app.supabase_admin import SupabaseAdminApi, SupabaseError, get_supabase_admin
 
 BASE = "https://edr-test.supabase.invalid"
 
@@ -103,13 +103,42 @@ def test_create_user_weak_password_raises_business_rule(monkeypatch: pytest.Monk
 
 
 @pytest.mark.parametrize("body", [b'{"error_code": "unexpected_failure"}', b"<html>"])
-def test_create_user_other_errors_are_not_hidden(
+def test_create_user_other_errors_keep_status_and_body(
     monkeypatch: pytest.MonkeyPatch, body: bytes
 ) -> None:
+    """Un rechazo desconocido no se oculta: conserva el motivo para el log o el script."""
     supabase_rejects(monkeypatch, 500, body)
 
-    with pytest.raises(urllib.error.HTTPError):
+    with pytest.raises(SupabaseError) as raised:
         SupabaseAdminApi(BASE, "llave").create_user("ana@example.com", "temporal-123")
+
+    assert raised.value.status == 500
+    assert raised.value.body == body.decode()
+    assert body.decode() in str(raised.value)
+
+
+def test_set_banned_unknown_auth_user_raises_not_found(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un perfil sin usuario en Auth no termina en un 500."""
+    supabase_rejects(monkeypatch, 404, b'{"error_code": "user_not_found"}')
+
+    with pytest.raises(NotFoundError):
+        SupabaseAdminApi(BASE, "llave").set_banned(uuid.uuid4(), True)
+
+
+def test_set_banned_other_errors_raise_supabase_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    supabase_rejects(monkeypatch, 503, b"")
+
+    with pytest.raises(SupabaseError):
+        SupabaseAdminApi(BASE, "llave").set_banned(uuid.uuid4(), True)
+
+
+def test_set_password_confirms_email(requests: list[urllib.request.Request]) -> None:
+    user_id = uuid.uuid4()
+
+    SupabaseAdminApi(BASE, "llave").set_password(user_id, "temporal-123")
+
+    assert requests[0].get_method() == "PUT"
+    assert json.loads(requests[0].data) == {"password": "temporal-123", "email_confirm": True}
 
 
 def test_delete_user_sends_delete(requests: list[urllib.request.Request]) -> None:

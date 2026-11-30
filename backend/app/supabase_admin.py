@@ -12,7 +12,7 @@ import uuid
 from typing import Any, Protocol
 
 from app.config import settings
-from app.errors import BusinessRuleError, ConflictError
+from app.errors import BusinessRuleError, ConflictError, NotFoundError
 
 # Usuarios por página al buscar en la Admin API. Muy por encima de los usuarios del proyecto
 _PER_PAGE = 1000
@@ -24,10 +24,31 @@ _EMAIL_EXISTS_CODES = {"email_exists", "user_already_exists"}
 _WEAK_PASSWORD_CODE = "weak_password"
 
 
+class SupabaseError(Exception):
+    """Respuesta de error de la Admin API que no corresponde a una regla del dominio. Conserva
+    el código HTTP y el cuerpo, que trae el motivo (sin secretos)."""
+
+    def __init__(self, status: int, body: str) -> None:
+        super().__init__(f"Supabase respondió {status}: {body}")
+        self.status = status
+        self.body = body
+
+    @property
+    def error_code(self) -> str | None:
+        try:
+            return json.loads(self.body).get("error_code")
+        except (ValueError, AttributeError):
+            return None
+
+
 class AdminApi(Protocol):
-    """Lo que la gestión de usuarios necesita de la Admin API."""
+    """Lo que la API de usuarios y `create_admin.py` necesitan de la Admin API."""
+
+    def find_user_id(self, email: str) -> uuid.UUID | None: ...
 
     def create_user(self, email: str, password: str) -> uuid.UUID: ...
+
+    def set_password(self, user_id: uuid.UUID, password: str) -> None: ...
 
     def set_banned(self, user_id: uuid.UUID, banned: bool) -> None: ...
 
@@ -48,12 +69,16 @@ class SupabaseAdminApi:
     def _request(self, method: str, url: str, body: dict[str, Any] | None = None) -> Any:
         data = json.dumps(body).encode() if body is not None else None
         request = urllib.request.Request(url, data=data, headers=self._headers, method=method)
-        with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310 (URL fija)
-            raw = response.read()
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310
+                raw = response.read()
+        except urllib.error.HTTPError as exc:
+            # El cuerpo se lee una sola vez y viaja en la excepción
+            raise SupabaseError(exc.code, exc.read().decode(errors="replace")) from exc
         return json.loads(raw) if raw else None
 
     def find_user_id(self, email: str) -> uuid.UUID | None:
-        """Id del usuario de Auth con ese correo, o `None`. Lo usa `create_admin.py`."""
+        """Id del usuario de Auth con ese correo (sin distinguir mayúsculas), o `None`."""
         page = 1
         while True:
             result = self._request("GET", f"{self._base}?page={page}&per_page={_PER_PAGE}")
@@ -71,31 +96,34 @@ class SupabaseAdminApi:
         body = {"email": email, "password": password, "email_confirm": True}
         try:
             return uuid.UUID(self._request("POST", self._base, body)["id"])
-        except urllib.error.HTTPError as exc:
-            error_code = _error_code(exc)
-            if error_code in _EMAIL_EXISTS_CODES:
+        except SupabaseError as exc:
+            if exc.error_code in _EMAIL_EXISTS_CODES:
                 raise ConflictError("Ya existe un usuario con ese correo.") from exc
-            if error_code == _WEAK_PASSWORD_CODE:
+            if exc.error_code == _WEAK_PASSWORD_CODE:
                 raise BusinessRuleError(
                     "La contraseña no cumple los requisitos de seguridad. Use una más larga."
                 ) from exc
             raise
 
+    def set_password(self, user_id: uuid.UUID, password: str) -> None:
+        """Fija la contraseña y confirma el correo de un usuario que ya existe en Auth."""
+        self._update(user_id, {"password": password, "email_confirm": True})
+
     def set_banned(self, user_id: uuid.UUID, banned: bool) -> None:
-        """Bloquea o desbloquea el inicio de sesión del usuario en Supabase (RF-01-01 CA-3)."""
-        duration = _BAN_FOREVER if banned else _NO_BAN
-        self._request("PUT", f"{self._base}/{user_id}", {"ban_duration": duration})
+        """Bloquea o desbloquea el inicio de sesión del usuario en Supabase (RF-01-01 CA-3).
+        Es idempotente: repetirlo deja Auth igual."""
+        self._update(user_id, {"ban_duration": _BAN_FOREVER if banned else _NO_BAN})
+
+    def _update(self, user_id: uuid.UUID, body: dict[str, Any]) -> None:
+        try:
+            self._request("PUT", f"{self._base}/{user_id}", body)
+        except SupabaseError as exc:
+            if exc.status == 404:
+                raise NotFoundError("El usuario no existe en Supabase Auth.") from exc
+            raise
 
     def delete_user(self, user_id: uuid.UUID) -> None:
         self._request("DELETE", f"{self._base}/{user_id}")
-
-
-def _error_code(exc: urllib.error.HTTPError) -> str | None:
-    """`error_code` del cuerpo de la respuesta de Supabase (`None` si no es JSON)."""
-    try:
-        return json.loads(exc.read() or b"{}").get("error_code")
-    except (ValueError, AttributeError):
-        return None
 
 
 def get_supabase_admin() -> SupabaseAdminApi:

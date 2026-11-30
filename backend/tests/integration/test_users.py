@@ -370,20 +370,24 @@ def test_deactivate_self_returns_400(
     assert fake_supabase_admin.users[admin.id]["banned"] is False
 
 
-def test_update_user_same_state_does_not_call_auth(
+def test_update_user_same_state_resyncs_auth(
     client: TestClient,
     as_user: Callable[..., Profile],
     make_profile: Callable[..., Profile],
     fake_supabase_admin: FakeSupabaseAdmin,
 ) -> None:
-    """Reactivar a uno activo no hace nada (el doble fallaría: no está en Auth)."""
+    """Si Auth quedó bloqueado y el perfil activo (un fallo a medias), repetir el PATCH los
+    vuelve a poner de acuerdo."""
     as_user(UserRole.ADMIN)
     inspector = make_profile()
+    register_in_auth(fake_supabase_admin, inspector)
+    fake_supabase_admin.users[inspector.id]["banned"] = True
 
     response = client.patch(f"/api/users/{inspector.id}", json={"is_active": True})
 
     assert response.status_code == 200
     assert response.json()["is_active"] is True
+    assert fake_supabase_admin.users[inspector.id]["banned"] is False
 
 
 def test_update_user_unknown_id_returns_404(
@@ -424,7 +428,7 @@ def test_deactivate_user_auth_fails_keeps_profile_active(
     db_session: Session,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Si Supabase no bloquea al usuario, el perfil tampoco cambia: quedan de acuerdo."""
+    """Si Supabase no bloquea al usuario, el perfil no se toca: quedan de acuerdo."""
     as_user(UserRole.ADMIN)
     inspector = make_profile()
 
@@ -460,3 +464,147 @@ def test_create_user_concurrent_same_email_returns_409_and_deletes_auth_user(
         users_service.create_user(db_session, fake_supabase_admin, UserCreate(**user_payload()))
 
     assert fake_supabase_admin.users == {}
+
+
+def test_deactivate_user_commit_fails_lifts_the_ban(
+    client: TestClient,
+    as_user: Callable[..., Profile],
+    make_profile: Callable[..., Profile],
+    fake_supabase_admin: FakeSupabaseAdmin,
+    db_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Si el perfil no se puede guardar después de bloquear en Auth, el bloqueo se deshace."""
+    as_user(UserRole.ADMIN)
+    inspector = make_profile()
+    register_in_auth(fake_supabase_admin, inspector)
+
+    def commit_fails() -> None:
+        raise RuntimeError("Se cayó la conexión")
+
+    monkeypatch.setattr(db_session, "commit", commit_fails)
+
+    with pytest.raises(RuntimeError):
+        client.patch(f"/api/users/{inspector.id}", json={"is_active": False})
+
+    assert fake_supabase_admin.users[inspector.id]["banned"] is False
+
+
+def test_deactivate_user_commit_and_unban_fail_keeps_original_error(
+    client: TestClient,
+    as_user: Callable[..., Profile],
+    make_profile: Callable[..., Profile],
+    fake_supabase_admin: FakeSupabaseAdmin,
+    db_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    as_user(UserRole.ADMIN)
+    inspector = make_profile()
+    register_in_auth(fake_supabase_admin, inspector)
+    ban = fake_supabase_admin.set_banned
+
+    def only_first_ban_works(user_id: uuid.UUID, banned: bool) -> None:
+        if not banned:
+            raise RuntimeError("Supabase no responde")
+        ban(user_id, banned)
+
+    def commit_fails() -> None:
+        raise ValueError("Se cayó la conexión")
+
+    monkeypatch.setattr(fake_supabase_admin, "set_banned", only_first_ban_works)
+    monkeypatch.setattr(db_session, "commit", commit_fails)
+
+    with pytest.raises(ValueError):
+        client.patch(f"/api/users/{inspector.id}", json={"is_active": False})
+
+
+def test_create_user_commit_fails_deletes_auth_user(
+    db_session: Session,
+    fake_supabase_admin: FakeSupabaseAdmin,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """La compensación cubre también el `commit` final."""
+
+    def commit_fails() -> None:
+        raise RuntimeError("Se cayó la conexión")
+
+    monkeypatch.setattr(db_session, "commit", commit_fails)
+
+    with pytest.raises(RuntimeError):
+        users_service.create_user(db_session, fake_supabase_admin, UserCreate(**user_payload()))
+
+    assert fake_supabase_admin.users == {}
+
+
+def auth_user_without_profile(
+    fake: FakeSupabaseAdmin, monkeypatch: pytest.MonkeyPatch, email: str | None
+) -> dict[str, Any]:
+    """Supabase ya tiene el correo (`email_exists`) y el doble sabe buscarlo y cambiar su
+    contraseña. Devuelve lo que se le pidió a Supabase."""
+    calls: dict[str, Any] = {"orphan_id": uuid.uuid4()}
+
+    def create_conflict(email: str, password: str) -> uuid.UUID:
+        raise ConflictError("Ya existe un usuario con ese correo.")
+
+    def find_user_id(search: str) -> uuid.UUID | None:
+        return calls["orphan_id"] if search == email else None
+
+    def set_password(user_id: uuid.UUID, password: str) -> None:
+        calls["password"] = (user_id, password)
+
+    monkeypatch.setattr(fake, "create_user", create_conflict, raising=False)
+    monkeypatch.setattr(fake, "find_user_id", find_user_id, raising=False)
+    monkeypatch.setattr(fake, "set_password", set_password, raising=False)
+    fake.users[calls["orphan_id"]] = {"email": email, "banned": False}
+    return calls
+
+
+def test_create_user_existing_auth_user_without_profile_is_adopted(
+    client: TestClient,
+    as_user: Callable[..., Profile],
+    fake_supabase_admin: FakeSupabaseAdmin,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Un alta anterior que se cortó dejó el usuario en Auth sin perfil: el reintento lo
+    completa en lugar de responder 409 para siempre."""
+    as_user(UserRole.ADMIN)
+    calls = auth_user_without_profile(fake_supabase_admin, monkeypatch, "juan@example.com")
+
+    response = client.post("/api/users", json=user_payload())
+
+    assert response.status_code == 201
+    assert response.json()["id"] == str(calls["orphan_id"])
+    assert calls["password"] == (calls["orphan_id"], "temporal-123")
+
+
+def test_create_user_adopted_auth_user_is_not_deleted_on_failure(
+    db_session: Session,
+    fake_supabase_admin: FakeSupabaseAdmin,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """La compensación solo borra lo que creó esta petición."""
+    calls = auth_user_without_profile(fake_supabase_admin, monkeypatch, "juan@example.com")
+
+    def commit_fails() -> None:
+        raise RuntimeError("Se cayó la conexión")
+
+    monkeypatch.setattr(db_session, "commit", commit_fails)
+
+    with pytest.raises(RuntimeError):
+        users_service.create_user(db_session, fake_supabase_admin, UserCreate(**user_payload()))
+
+    assert calls["orphan_id"] in fake_supabase_admin.users
+
+
+def test_create_user_conflict_but_not_found_in_auth_returns_409(
+    client: TestClient,
+    as_user: Callable[..., Profile],
+    fake_supabase_admin: FakeSupabaseAdmin,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    as_user(UserRole.ADMIN)
+    auth_user_without_profile(fake_supabase_admin, monkeypatch, email=None)
+
+    response = client.post("/api/users", json=user_payload())
+
+    assert response.status_code == 409

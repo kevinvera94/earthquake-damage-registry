@@ -36,14 +36,28 @@ def create_user(db: Session, api: AdminApi, data: UserCreate) -> Profile:
     if db.scalar(select(Profile.id).where(func.lower(Profile.email) == data.email)) is not None:
         raise ConflictError(_DUPLICATE_EMAIL)
 
-    user_id = api.create_user(data.email, data.password)
+    try:
+        user_id = api.create_user(data.email, data.password)
+        created_in_auth = True
+    except ConflictError:
+        # Existe en Auth pero no tiene perfil (un alta anterior que se cortó, o creado desde el
+        # panel de Supabase): se adopta con la contraseña nueva, como hace `create_admin.py`
+        found_id = api.find_user_id(data.email)
+        if found_id is None:
+            raise
+        user_id = found_id
+        api.set_password(user_id, data.password)
+        created_in_auth = False
+
     profile = Profile(id=user_id, full_name=data.full_name, email=data.email, role=data.role)
     try:
         # Savepoint, como la unidad de trabajo de la referencia (CODING-STANDARDS §1.2)
         with db.begin_nested():
             db.add(profile)
+        db.commit()
     except Exception as exc:
-        _delete_auth_user(api, user_id)
+        if created_in_auth:
+            _delete_auth_user(api, user_id)
         constraint = getattr(
             getattr(getattr(exc, "orig", None), "diag", None), "constraint_name", None
         )
@@ -51,7 +65,6 @@ def create_user(db: Session, api: AdminApi, data: UserCreate) -> Profile:
             # Otro administrador lo creó al mismo tiempo
             raise ConflictError(_DUPLICATE_EMAIL) from exc
         raise
-    db.commit()
     db.refresh(profile)
     return profile
 
@@ -78,14 +91,21 @@ def set_user_active(
     profile = db.get(Profile, user_id)
     if profile is None:
         raise NotFoundError("El usuario no existe.")
-    if profile.is_active == data.is_active:
+    # Primero Supabase, fuera de la transacción: no se retiene la fila mientras espera la red.
+    # Es idempotente, así que repetir el PATCH también vuelve a sincronizar Auth con el perfil
+    was_active = profile.is_active
+    api.set_banned(user_id, banned=not data.is_active)
+    if was_active == data.is_active:
         return profile
-
-    # Si Supabase falla, el savepoint deshace el cambio del perfil: los dos quedan como estaban
-    with db.begin_nested():
+    try:
         profile.is_active = data.is_active
-        db.flush()
-        api.set_banned(user_id, banned=not data.is_active)
-    db.commit()
+        db.commit()
+    except Exception:
+        # El perfil no cambió: Auth vuelve a como estaba para que coincidan
+        try:
+            api.set_banned(user_id, banned=not was_active)
+        except Exception:
+            logger.exception("Usuario %s: Auth y el perfil quedaron distintos.", user_id)
+        raise
     db.refresh(profile)
     return profile

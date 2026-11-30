@@ -16,8 +16,6 @@ Sin credenciales en el código (RF-01-06 CA-1). Nunca imprime la contraseña ni 
 
 import sys
 import urllib.error
-import uuid
-from typing import Protocol
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -27,17 +25,7 @@ from app.db import SessionLocal
 from app.enums import UserRole
 from app.errors import DomainError
 from app.models import Profile
-from app.supabase_admin import SupabaseAdminApi
-
-
-class AdminApi(Protocol):
-    """Lo que el script necesita de la Admin API de Supabase. Las pruebas usan un doble."""
-
-    def find_user_id(self, email: str) -> uuid.UUID | None: ...
-
-    def create_user(self, email: str, password: str) -> uuid.UUID: ...
-
-    def delete_user(self, user_id: uuid.UUID) -> None: ...
+from app.supabase_admin import AdminApi, SupabaseAdminApi, SupabaseError
 
 
 def ensure_admin(
@@ -99,11 +87,9 @@ def main() -> int:
         # Rechazo conocido de Supabase, ya traducido (p. ej. contraseña débil)
         print(exc.detail, file=sys.stderr)
         return 1
-    except urllib.error.HTTPError as exc:
-        # El cuerpo trae el motivo de Supabase (p. ej. contraseña débil); no trae secretos
-        print(
-            f"Supabase respondió {exc.code}: {exc.read().decode(errors='replace')}", file=sys.stderr
-        )
+    except SupabaseError as exc:
+        # El mensaje trae el código y el cuerpo con el motivo de Supabase; no trae secretos
+        print(exc, file=sys.stderr)
         return 1
     except urllib.error.URLError as exc:
         print(f"No fue posible conectar con Supabase: {exc.reason}", file=sys.stderr)
