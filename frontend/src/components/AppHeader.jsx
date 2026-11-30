@@ -2,7 +2,8 @@
 // sesión (RF-01-01 CA-1, RF-01-02). Al salir se va a la página pública (RF-01-02 CA-1).
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { USER_ROLES, labelOf } from '../lib/catalogs';
+import { userIdentity } from '../lib/menu';
+import './AppHeader.css';
 
 export default function AppHeader() {
   const { user, signOut } = useAuth();
@@ -42,9 +43,7 @@ export default function AppHeader() {
           </span>
         </Link>
         <div className="usuario">
-          <span className="usuario__nombre">
-            {user.full_name} · {labelOf(USER_ROLES, user.role)}
-          </span>
+          <span className="usuario__nombre">{userIdentity(user)}</span>
           <button className="btn btn--fantasma btn--chico" type="button" onClick={handleSignOut}>
             Cerrar sesión
           </button>

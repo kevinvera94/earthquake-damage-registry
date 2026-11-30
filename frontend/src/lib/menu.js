@@ -1,5 +1,7 @@
-// Opciones del menú del área privada según el rol (mockup `pintarMenu`). Función pura para
-// probarla sin montar componentes; la usa `PrivateNav.jsx`.
+// Opciones del menú del área privada según el rol (mockup `pintarMenu`) y la identidad que muestra
+// el encabezado. Funciones puras para probarlas sin montar componentes; las usan `PrivateNav.jsx`
+// y `AppHeader.jsx`.
+import { USER_ROLES, labelOf } from './catalogs';
 
 const NEW_BUILDING = '/app/edificaciones/nueva';
 
@@ -25,4 +27,9 @@ export function privateMenuItems(role, pathname) {
   return ITEMS.filter((item) => !item.role || item.role === role).map(
     ({ to, label, isActive }) => ({ to, label, current: isActive(pathname) }),
   );
+}
+
+/** RF-01-01 CA-1: "Nombre · Rol" para el encabezado. Omite la parte que falte, sin separador suelto. */
+export function userIdentity(user) {
+  return [user?.full_name?.trim(), labelOf(USER_ROLES, user?.role)].filter(Boolean).join(' · ');
 }
