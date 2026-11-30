@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getBuildingPdf } from '../lib/api/buildings';
-import { toDateTimeInput } from '../lib/format';
+import { buildingPdfFileName } from '../lib/format';
 
 export default function ExportBuildingPdf({ building }) {
   const [downloading, setDownloading] = useState(false);
@@ -11,12 +11,10 @@ export default function ExportBuildingPdf({ building }) {
     setError('');
     try {
       const pdf = await getBuildingPdf(building.id);
-      const date = toDateTimeInput().slice(0, 10).replaceAll('-', '');
-      const code = building.cadastral_code.replace(/[^A-Za-z0-9-]/g, '');
       const url = URL.createObjectURL(pdf);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `edificacion-${code}-${date}.pdf`;
+      link.download = buildingPdfFileName(building.cadastral_code);
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (failure) {

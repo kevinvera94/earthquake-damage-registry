@@ -1,6 +1,7 @@
 // TESTING §3.1: fechas en America/Bogota (el backend envía UTC).
 import { describe, expect, it } from 'vitest';
 import {
+  buildingPdfFileName,
   formatDate,
   formatDateTime,
   formatNumber,
@@ -61,4 +62,23 @@ describe('fromDateTimeInput', () => {
       expect(fromDateTimeInput(value)).toBe('');
     },
   );
+});
+
+describe('buildingPdfFileName', () => {
+  it('código y fecha de hoy en Colombia (RF-04-04)', () => {
+    const now = new Date('2026-11-24T15:00:00Z');
+    expect(buildingPdfFileName('7600101020041', now)).toBe(
+      'edificacion-7600101020041-20261124.pdf',
+    );
+  });
+
+  it('a las 23:30 de Colombia ya es otro día en UTC, pero el nombre usa el día local', () => {
+    const now = new Date('2026-11-25T04:30:00Z');
+    expect(buildingPdfFileName('760010102', now)).toBe('edificacion-760010102-20261124.pdf');
+  });
+
+  it('quita del código los caracteres que no sirven en un nombre de archivo', () => {
+    const now = new Date('2026-11-24T15:00:00Z');
+    expect(buildingPdfFileName('76001/01 02*04', now)).toBe('edificacion-76001010204-20261124.pdf');
+  });
 });

@@ -60,3 +60,14 @@ export function fromDateTimeInput(value) {
   const iso = `${value}:00${COLOMBIA_OFFSET}`;
   return Number.isNaN(new Date(iso).getTime()) ? '' : iso;
 }
+
+/**
+ * Nombre del archivo del PDF de una edificación (RF-04-04): `edificacion-<código>-<AAAAMMDD>.pdf`,
+ * con la fecha de hoy en Colombia. Del código solo quedan letras, dígitos y guiones, para que el
+ * nombre sea válido en cualquier sistema de archivos.
+ */
+export function buildingPdfFileName(cadastralCode, now = new Date()) {
+  const date = toDateTimeInput(now).slice(0, 10).replaceAll('-', '');
+  const code = cadastralCode.replace(/[^A-Za-z0-9-]/g, '');
+  return `edificacion-${code}-${date}.pdf`;
+}
