@@ -116,33 +116,40 @@ NO_STICKER = "none"
 StickerFilter = Sticker | Literal["none"]
 
 
-def _blank_to_none(value: object) -> object:
-    """Un texto vacío en el query string (`?neighborhood=`) equivale a no filtrar."""
-    if isinstance(value, str) and not value.strip():
-        return None
-    return value
+# Tope de página: con `MAX_PAGE_SIZE` el OFFSET queda muy lejos del límite de `bigint` de
+# PostgreSQL, y una página más allá del final simplemente llega vacía
+MAX_PAGE = 100_000
 
-
-# Texto de búsqueda "contiene": sin espacios sobrantes; vacío = sin filtro
+# Texto de búsqueda "contiene", sin espacios sobrantes. PostgreSQL no admite el carácter NUL en
+# un texto: se rechaza con 422 en lugar de llegar a la BD
 SearchText = Annotated[
-    Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] | None,
-    BeforeValidator(_blank_to_none),
+    str, StringConstraints(strip_whitespace=True, max_length=100, pattern=r"^[^\x00]*$")
 ]
+
+
+def _without_blanks(value: object) -> object:
+    """Quita los valores vacíos de una lista repetible (`?sticker=&sticker=red`)."""
+    if isinstance(value, list):
+        return [item for item in value if not (isinstance(item, str) and not item.strip())]
+    return value
 
 
 class BuildingFilters(BaseModel):
     """RF-04-01: parámetros de `GET /api/buildings` (API §3.2). Todos opcionales: sin filtros se
-    listan todas las edificaciones (CA-3). Un booleano ausente es "Indiferente". Parámetros
+    listan todas las edificaciones (CA-3). Un parámetro ausente **o vacío** (`?comuna=`, el
+    control sin seleccionar) no filtra; un booleano así es "Indiferente". Parámetros
     desconocidos → 422, para que un nombre mal escrito no devuelva resultados sin filtrar."""
 
     model_config = ConfigDict(extra="forbid")
 
     # Ubicación
     comuna: Comuna | None = None
-    neighborhood: SearchText = None
-    cadastral_code: SearchText = None
+    neighborhood: SearchText | None = None
+    cadastral_code: SearchText | None = None
     # Inspección: repetible (`?sticker=red&sticker=none`)
-    sticker: list[StickerFilter] = Field(default_factory=list)
+    sticker: Annotated[list[StickerFilter], BeforeValidator(_without_blanks)] = Field(
+        default_factory=list
+    )
     inspected_from: date | None = None
     inspected_to: date | None = None
     # Edificación
@@ -157,8 +164,20 @@ class BuildingFilters(BaseModel):
     special_condition: SpecialCondition | None = None
     population_type: PopulationType | None = None
     # Paginación (RF-04-02 CA-2)
-    page: int = Field(1, ge=1)
+    page: int = Field(1, ge=1, le=MAX_PAGE)
     page_size: int = Field(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _blank_is_absent(cls, data: object) -> object:
+        """Un valor vacío o solo con espacios equivale a no enviar el parámetro."""
+        if isinstance(data, dict):
+            return {
+                key: value
+                for key, value in data.items()
+                if not (isinstance(value, str) and not value.strip())
+            }
+        return data
 
     @model_validator(mode="after")
     def _dates_in_order(self) -> Self:

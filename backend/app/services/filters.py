@@ -73,7 +73,8 @@ def building_conditions(filters: BuildingFilters, today: date) -> list[ColumnEle
         conditions.append(_sticker_condition(filters.sticker))
     if filters.inspected_from is not None:
         conditions.append(Building.last_inspection_at >= _start_of_day(filters.inspected_from))
-    if filters.inspected_to is not None:
+    # Con el último día representable no hay "día siguiente" que sumar: toda fecha ya cabe
+    if filters.inspected_to is not None and filters.inspected_to < date.max:
         next_day = filters.inspected_to + timedelta(days=1)
         conditions.append(Building.last_inspection_at < _start_of_day(next_day))
 

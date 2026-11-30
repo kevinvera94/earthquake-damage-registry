@@ -126,6 +126,11 @@ def test_building_conditions_inspected_dates_are_whole_days_in_colombia() -> Non
     assert list(end_params.values()) == [datetime(2026, 10, 1, tzinfo=COLOMBIA_TZ)]
 
 
+def test_building_conditions_inspected_to_max_date_adds_no_upper_bound() -> None:
+    """Sumar un día a `date.max` desbordaría: el último día representable no limita nada."""
+    assert conditions_for(inspected_to=date.max) == []
+
+
 def test_building_filters_from_after_to_is_rejected() -> None:
     with pytest.raises(ValueError, match="posterior"):
         BuildingFilters(inspected_from=date(2026, 10, 2), inspected_to=date(2026, 10, 1))

@@ -507,6 +507,74 @@ def test_search_invalid_params_return_422(client: TestClient, params: dict[str, 
     assert client.get(URL, params=params).status_code == 422
 
 
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"page": 100_001},
+        {"page": 10**20},
+        {"neighborhood": "a\x00b"},
+        {"cadastral_code": "\x00"},
+    ],
+)
+def test_search_extreme_params_return_422_not_500(
+    client: TestClient, params: dict[str, Any]
+) -> None:
+    """Valores que la BD no admite (OFFSET fuera de `bigint`, texto con NUL) se rechazan antes."""
+    assert client.get(URL, params=params).status_code == 422
+
+
+def test_search_last_page_allowed_is_empty(
+    client: TestClient, make_building: Callable[..., Building]
+) -> None:
+    make_building()
+
+    body = search(client, page=100_000, page_size=100)
+
+    assert (body["items"], body["total"]) == ([], 1)
+
+
+def test_search_inspected_to_max_date_has_no_upper_bound(
+    client: TestClient, make_inspection: Callable[..., Inspection]
+) -> None:
+    """`9999-12-31` es el último día representable: no hay día siguiente que sumar."""
+    make_inspection()
+
+    assert search(client, inspected_to="9999-12-31")["total"] == 1
+
+
+def test_search_empty_params_are_ignored(
+    client: TestClient, make_building: Callable[..., Building]
+) -> None:
+    """RF-04-01 CA-3: los controles sin seleccionar llegan vacíos (`?comuna=`) y no filtran."""
+    make_building(cadastral_code="A")
+    make_building(cadastral_code="B")
+    params = {
+        name: ""
+        for name in (
+            "comuna",
+            "neighborhood",
+            "sticker",
+            "inspected_from",
+            "inspected_to",
+            "sector",
+            "is_insured",
+            "has_mortgage",
+            "has_leasing",
+            "tenure",
+            "age_range",
+            "special_condition",
+            "population_type",
+        )
+    }
+
+    assert search(client, **params)["total"] == 2
+
+
+@pytest.mark.usefixtures("one_of_each_sticker")
+def test_search_blank_sticker_among_others_is_ignored(client: TestClient) -> None:
+    assert codes(search(client, sticker=["", "red"])) == ["RED"]
+
+
 def test_search_without_user_is_rejected(
     client: TestClient, make_building: Callable[..., Building]
 ) -> None:

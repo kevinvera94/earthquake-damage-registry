@@ -102,18 +102,18 @@ def search_buildings(db: Session, filters: BuildingFilters) -> Page[BuildingList
     conditions = building_conditions(filters, today_colombia())
     total = db.scalar(select(func.count()).select_from(Building).where(*conditions))
 
-    # DATA-MODEL §4.3: subconsulta COUNT por edificación. Correlacionada y en el SELECT, solo
-    # se calcula para las filas de la página y usa el índice de `people.building_id`
-    people_count = (
-        select(func.count())
-        .where(Person.building_id == Building.id)
-        .correlate(Building)
-        .scalar_subquery()
+    # DATA-MODEL §4.3: subconsulta COUNT agrupada por edificación, unida con LEFT JOIN para que
+    # una edificación sin personas cuente 0
+    people_counts = (
+        select(Person.building_id, func.count().label("people_count"))
+        .group_by(Person.building_id)
+        .subquery()
     )
     # Solo las columnas de la tabla de resultados (RF-04-02 CA-1)
     columns = [getattr(Building, name) for name in _LIST_COLUMNS]
     rows = db.execute(
-        select(*columns, people_count.label("people_count"))
+        select(*columns, func.coalesce(people_counts.c.people_count, 0).label("people_count"))
+        .outerjoin(people_counts, people_counts.c.building_id == Building.id)
         .where(*conditions)
         # API §3.2; `cadastral_code` es único, así que el orden es estable entre páginas
         .order_by(Building.last_inspection_at.desc().nulls_last(), Building.cadastral_code)
