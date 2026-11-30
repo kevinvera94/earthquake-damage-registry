@@ -72,7 +72,10 @@ def get_building_detail(db: Session, building_id: uuid.UUID) -> Building:
     building = db.scalar(
         select(Building)
         .where(Building.id == building_id)
-        .options(selectinload(Building.inspections).selectinload(Inspection.inspector))
+        .options(
+            selectinload(Building.inspections).selectinload(Inspection.inspector),
+            selectinload(Building.people),
+        )
         # Recarga el historial aunque la edificación ya esté en la sesión: así sale siempre en
         # el orden de la relación (inspected_at DESC)
         .execution_options(populate_existing=True)

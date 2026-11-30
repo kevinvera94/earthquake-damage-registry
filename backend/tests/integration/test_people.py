@@ -561,3 +561,24 @@ def test_create_person_document_number_only_separators_returns_422(
     )
 
     assert response.status_code == 422
+
+
+def test_building_detail_lists_only_its_current_occupants(
+    client: TestClient, inspector: Profile, make_building: Callable[..., Building]
+) -> None:
+    """RF-03-05 y RN-07: la ficha devuelve sus ocupantes con edad y rango calculados."""
+    building = make_building()
+    other = make_building()
+    url = f"/api/buildings/{building.id}"
+    person = client.post(f"{url}/people", json=_payload(birth_date=_years_ago(30)))
+    other_person = client.post(f"/api/buildings/{other.id}/people", json=_payload())
+    assert person.status_code == other_person.status_code == 201
+
+    detail = client.get(url)
+
+    assert detail.status_code == 200
+    assert detail.json()["people"] == [person.json()]
+    assert detail.json()["people"][0]["age_range"] == "18-59"
+
+    assert client.delete(f"/api/people/{person.json()['id']}").status_code == 204
+    assert client.get(url).json()["people"] == []

@@ -24,6 +24,7 @@ from app.enums import (
     Tenure,
 )
 from app.schemas.inspections import InspectionOut
+from app.schemas.people import PersonOut
 
 # Texto obligatorio: sin espacios sobrantes y no vacío
 RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -101,6 +102,7 @@ class BuildingDetailOut(BuildingOut):
     la más antigua (RF-02-05 CA-3)."""
 
     inspections: list[InspectionOut]
+    people: list[PersonOut]
 
 
 # ---------------------------------------------------------------------------

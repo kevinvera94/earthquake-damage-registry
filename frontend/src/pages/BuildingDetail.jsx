@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import ExportBuildingPdf from '../components/ExportBuildingPdf';
 import InspectionDialog from '../components/InspectionDialog';
+import PeopleSection from '../components/PeopleSection';
 import StickerBadge from '../components/StickerBadge';
 import { useAsync } from '../hooks/useAsync';
 import { getBuilding } from '../lib/api/buildings';
@@ -159,7 +160,12 @@ export default function BuildingDetail() {
           </dl>
         </section>
 
-        {/* T-12: aquí va la sección de personas ocupantes */}
+        <PeopleSection
+          key={building.id}
+          buildingId={building.id}
+          people={building.people}
+          onChange={reload}
+        />
 
         <section className="caja ancho" aria-labelledby="t-hist">
           <h2 id="t-hist">Historial de inspecciones ({inspections.length})</h2>
