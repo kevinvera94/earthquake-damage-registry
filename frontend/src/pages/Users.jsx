@@ -29,8 +29,11 @@ export default function Users() {
 
   function handleCreated(created) {
     setCreating(false);
-    // RF-01-05 CA-1: la tabla queda ordenada por nombre, como la devuelve el backend
-    setData([...users, created].sort((a, b) => a.full_name.localeCompare(b.full_name, 'es')));
+    // RF-01-05 CA-1: la tabla queda ordenada por nombre, como la devuelve el backend. Si la
+    // lista no había cargado, al menos aparece el usuario creado
+    setData(
+      [...(users ?? []), created].sort((a, b) => a.full_name.localeCompare(b.full_name, 'es')),
+    );
     setNotice(`Usuario creado: ${created.email}. Ya puede iniciar sesión.`);
   }
 
@@ -57,7 +60,14 @@ export default function Users() {
     <section className="wrap mt" aria-labelledby="t-usuarios">
       <div className="app-cab">
         <h1 id="t-usuarios">Usuarios</h1>
-        <button className="btn btn--primario" type="button" onClick={openCreate}>
+        {/* Mientras se guarda un cambio de estado no se crea: las dos respuestas reescriben la
+            lista y la que llegue última borraría a la otra */}
+        <button
+          className="btn btn--primario"
+          type="button"
+          onClick={openCreate}
+          disabled={togglingId !== null}
+        >
           Crear usuario
         </button>
       </div>

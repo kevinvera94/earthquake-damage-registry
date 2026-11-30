@@ -156,9 +156,10 @@ export function validateLogin({ email, password }) {
 // Usuario (T-13b, MOD-01)
 // ---------------------------------------------------------------------------
 
-// Mínimo del mockup para la contraseña inicial; 72 es el máximo que admite el backend (bcrypt)
+// Mínimo del mockup para la contraseña inicial. El máximo es de bcrypt y se mide en bytes: una
+// letra con tilde o la ñ ocupan 2
 export const MIN_PASSWORD_LENGTH = 8;
-const MAX_PASSWORD_LENGTH = 72;
+const MAX_PASSWORD_BYTES = 72;
 
 /** RF-01-04: nombre, correo válido, rol y contraseña inicial. Devuelve `{ campo: mensaje }`. */
 export function validateUser({ full_name, email, role, password }) {
@@ -170,8 +171,8 @@ export function validateUser({ full_name, email, role, password }) {
   if (!password) errors.password = 'Escriba la contraseña inicial.';
   else if (password.length < MIN_PASSWORD_LENGTH) {
     errors.password = `La contraseña inicial debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`;
-  } else if (password.length > MAX_PASSWORD_LENGTH) {
-    errors.password = `La contraseña inicial puede tener máximo ${MAX_PASSWORD_LENGTH} caracteres.`;
+  } else if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
+    errors.password = 'La contraseña inicial es demasiado larga. Use una más corta.';
   }
   return errors;
 }

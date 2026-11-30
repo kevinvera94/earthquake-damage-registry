@@ -35,8 +35,15 @@ describe('validateUser', () => {
     expect(validateUser({ ...valid, password: 'x'.repeat(MIN_PASSWORD_LENGTH) })).toEqual({});
   });
 
-  it('contraseña de más de 72 caracteres → error', () => {
-    expect(validateUser({ ...valid, password: 'x'.repeat(73) }).password).toMatch(/máximo 72/);
+  it('contraseña de más de 72 bytes → error, aunque tenga menos caracteres', () => {
+    expect(validateUser({ ...valid, password: 'x'.repeat(72) })).toEqual({});
+    expect(validateUser({ ...valid, password: 'x'.repeat(73) }).password).toMatch(
+      /demasiado larga/,
+    );
+    // 40 «ñ» son 40 caracteres pero 80 bytes
+    expect(validateUser({ ...valid, password: 'ñ'.repeat(40) }).password).toMatch(
+      /demasiado larga/,
+    );
   });
 });
 
