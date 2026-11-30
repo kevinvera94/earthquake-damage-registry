@@ -57,7 +57,7 @@
 | T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Pendiente | — | — |
 | T-08 | API de inspecciones | Valentina Sepúlveda | Pendiente | — | — |
 | T-11 | UI: ficha e inspección | Valentina Sepúlveda | Pendiente | — | — |
-| T-14 | API de consulta con filtros | Valentina Sepúlveda | Pendiente | — | — |
+| T-14 | API de consulta con filtros | Valentina Sepúlveda | En curso | 2026-11-30 | — |
 | T-15 | UI de consulta | Valentina Sepúlveda | Pendiente | — | — |
 
 ## David Calambas
