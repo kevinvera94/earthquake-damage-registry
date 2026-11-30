@@ -33,7 +33,7 @@
 | D-12 | Reparto entre 3 personas, CODING-STANDARDS, CLAUDE.md, plantilla de PR y bitácora | Kevin Vera | Finalizado | 2026-11-23 | #8 |
 | T-01 | Esqueleto del backend y archivos compartidos | Kevin Vera | Finalizado | 2026-11-26 | #9 |
 | T-03 | Modelo de datos y migración inicial | Kevin Vera | Finalizado | 2026-11-26 | #11 |
-| T-05 | Autenticación en el backend | Kevin Vera | Pendiente | — | — |
+| T-05 | Autenticación en el backend (reasignada a David Calambas; ver su sección) | David Calambas | Finalizado | 2026-11-29 | #25 |
 | T-06 | Login en el frontend | Kevin Vera | Pendiente | — | — |
 | T-13a | API de usuarios | Kevin Vera | Pendiente | — | — |
 | T-13b | UI de usuarios | Kevin Vera | Pendiente | — | — |
@@ -53,11 +53,11 @@
 | ID | Tarea | Persona | Estado | Fecha | PR |
 |---|---|---|---|---|---|
 | T-02 | Esqueleto del frontend y archivos compartidos (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #10 |
-| T-07 | API de edificaciones *(referencia)* | Valentina Sepúlveda | Pendiente | — | — |
-| T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Pendiente | — | — |
-| T-08 | API de inspecciones | Valentina Sepúlveda | Pendiente | — | — |
-| T-11 | UI: ficha e inspección | Valentina Sepúlveda | Pendiente | — | — |
-| T-14 | API de consulta con filtros | Valentina Sepúlveda | Pendiente | — | — |
+| T-07 | API de edificaciones *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #22 |
+| T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #23 |
+| T-08 | API de inspecciones | Valentina Sepúlveda | Finalizado | 2026-11-29 | #26 |
+| T-11 | UI: ficha e inspección | Valentina Sepúlveda | En curso | 2026-11-30 | — |
+| T-14 | API de consulta con filtros | Valentina Sepúlveda | Finalizado | 2026-11-30 | #27 |
 | T-15 | UI de consulta | Valentina Sepúlveda | Pendiente | — | — |
 
 ## David Calambas
@@ -69,12 +69,13 @@
 | T-01b | Infraestructura de pruebas (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #13 |
 | T-04b | Despliegue del backend y del frontend (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #14, #15 |
 | T-04c | Pipeline CI/CD y protección de `main` (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #16 |
-| T-04d | Verificación post-despliegue y mantener activo | David Calambas | Pendiente | — | — |
-| T-04e | Runbook de despliegue y reversión | David Calambas | Pendiente | — | — |
-| T-09 | API de personas | David Calambas | En curso | 2026-11-26 | — |
+| T-04d | Verificación post-despliegue y mantener activo | David Calambas | Finalizado | 2026-11-26 | #20 |
+| T-04e | Runbook de despliegue y reversión | David Calambas | En curso | 2026-11-29 | #21 |
+| T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
 | T-12 | UI: personas | David Calambas | Pendiente | — | — |
-| T-18 | Exportación a PDF | David Calambas | En curso | 2026-11-27 | — |
+| T-18 | Exportación a PDF | David Calambas | En curso | 2026-11-30 | — |
 | T-21 | Carga de datos en producción | David Calambas | Pendiente | — | — |
 | T-22a | Revisión de pruebas y cobertura | David Calambas | Pendiente | — | — |
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
+| T-05 | Autenticación en el backend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-29 | #25 |
