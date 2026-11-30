@@ -304,14 +304,13 @@ def test_create_person_unknown_building_returns_404(client: TestClient, inspecto
     assert response.status_code == 404
 
 
-def test_create_person_without_user_returns_403(
+def test_create_person_without_token_returns_401(
     client: TestClient, make_building: Callable[..., Building]
 ) -> None:
-    """RN-10: sin usuario autenticado no se registra nada (hasta T-05, `get_current_user`
-    rechaza toda petición)."""
+    """RN-10 / RF-01-03 CA-2: sin token no se registra nada."""
     response = client.post(f"/api/buildings/{make_building().id}/people", json=_payload())
 
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 
 def test_create_person_as_admin_returns_201(

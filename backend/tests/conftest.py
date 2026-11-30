@@ -326,3 +326,21 @@ def fake_supabase_admin() -> FakeSupabaseAdmin:
 # ---------------------------------------------------------------------------
 # Fixtures agregadas por otras tareas: van debajo de esta línea
 # ---------------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _jwks_test_key(
+    jwt_private_key: ec.EllipticCurvePrivateKey, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """T-05: `auth.py` verifica los tokens con la llave pública de prueba en lugar del JWKS de
+    Supabase (sin red, TESTING §2.3). Así `admin_token`, `inspector_token` e `inactive_token`
+    sirven en cualquier prueba."""
+    from types import SimpleNamespace
+
+    from app import auth
+
+    class _TestJWKSClient:
+        def get_signing_key_from_jwt(self, token: str) -> SimpleNamespace:
+            return SimpleNamespace(key=jwt_private_key.public_key())
+
+    monkeypatch.setattr(auth, "get_jwks_client", lambda: _TestJWKSClient())

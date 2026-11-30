@@ -33,7 +33,7 @@
 | D-12 | Reparto entre 3 personas, CODING-STANDARDS, CLAUDE.md, plantilla de PR y bitácora | Kevin Vera | Finalizado | 2026-11-23 | #8 |
 | T-01 | Esqueleto del backend y archivos compartidos | Kevin Vera | Finalizado | 2026-11-26 | #9 |
 | T-03 | Modelo de datos y migración inicial | Kevin Vera | Finalizado | 2026-11-26 | #11 |
-| T-05 | Autenticación en el backend | Kevin Vera | Pendiente | — | — |
+| T-05 | Autenticación en el backend (reasignada a David Calambas; ver su sección) | David Calambas | Finalizado | 2026-11-29 | #25 |
 | T-06 | Login en el frontend | Kevin Vera | Pendiente | — | — |
 | T-13a | API de usuarios | Kevin Vera | Pendiente | — | — |
 | T-13b | UI de usuarios | Kevin Vera | Pendiente | — | — |
@@ -78,3 +78,4 @@
 | T-22a | Revisión de pruebas y cobertura | David Calambas | Pendiente | — | — |
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
+| T-05 | Autenticación en el backend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-29 | #25 |
