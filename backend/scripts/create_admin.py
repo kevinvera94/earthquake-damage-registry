@@ -18,6 +18,7 @@ import sys
 import urllib.error
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -83,6 +84,14 @@ def main() -> int:
             profile, created = ensure_admin(
                 db, api, settings.admin_email, settings.admin_password, settings.admin_name
             )
+            # Se leen antes de cerrar la sesión: después del commit los atributos expiran y un
+            # perfil fuera de la sesión ya no se puede recargar (DetachedInstanceError)
+            email, user_id, role, is_active = (
+                profile.email,
+                profile.id,
+                profile.role,
+                profile.is_active,
+            )
     except DomainError as exc:
         # Rechazo conocido de Supabase, ya traducido (p. ej. contraseña débil)
         print(exc.detail, file=sys.stderr)
@@ -94,18 +103,22 @@ def main() -> int:
     except urllib.error.URLError as exc:
         print(f"No fue posible conectar con Supabase: {exc.reason}", file=sys.stderr)
         return 1
+    except SQLAlchemyError as exc:
+        # Sin la URL ni los parámetros: solo el tipo de error y su causa en la BD
+        print(f"Error de base de datos ({type(exc).__name__}): {exc.orig or exc}", file=sys.stderr)
+        return 1
 
     if created:
-        print(f"Administrador creado: {profile.email} ({profile.id})")
+        print(f"Administrador creado: {email} ({user_id})")
         return 0
-    if profile.role != UserRole.ADMIN or not profile.is_active:
+    if role != UserRole.ADMIN or not is_active:
         print(
-            f"El correo {profile.email} ya tiene un perfil que no es un administrador activo "
-            f"(rol {profile.role}, activo: {profile.is_active}). No se cambió nada.",
+            f"El correo {email} ya tiene un perfil que no es un administrador activo "
+            f"(rol {role}, activo: {is_active}). No se cambió nada.",
             file=sys.stderr,
         )
         return 1
-    print(f"Ya existía el administrador {profile.email}. Sin cambios.")
+    print(f"Ya existía el administrador {email}. Sin cambios.")
     return 0
 
 
