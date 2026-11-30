@@ -1,6 +1,7 @@
 """Router: Edificaciones: búsqueda, registro, edición, consulta y PDF (MOD-02, MOD-04)."""
 
 import uuid
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
@@ -8,10 +9,28 @@ from sqlalchemy.orm import Session
 from app.auth import get_current_user
 from app.db import get_db
 from app.models import Building, Profile
-from app.schemas.buildings import BuildingCreate, BuildingDetailOut, BuildingOut, BuildingUpdate
+from app.schemas.buildings import (
+    BuildingCreate,
+    BuildingDetailOut,
+    BuildingFilters,
+    BuildingListItem,
+    BuildingOut,
+    BuildingUpdate,
+)
+from app.schemas.common import Page
 from app.services import buildings as buildings_service
 
 router = APIRouter(prefix="/api/buildings", tags=["buildings"])
+
+
+@router.get("", response_model=Page[BuildingListItem], status_code=status.HTTP_200_OK)
+def search_buildings(
+    filters: Annotated[BuildingFilters, Query()],
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+) -> Page[BuildingListItem]:
+    """RF-04-01 y RF-04-02: consulta con filtros combinables, paginada y con conteo total."""
+    return buildings_service.search_buildings(db, filters)
 
 
 @router.post("", response_model=BuildingOut, status_code=status.HTTP_201_CREATED)
