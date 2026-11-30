@@ -1,4 +1,4 @@
-"""RF-01-04 y RF-01-05: API de usuarios, solo Administrador (AUTH §3)."""
+"""RF-01-04 y RF-01-05: API de usuarios, solo Administrador (AUTH §3, RN-10)."""
 
 import uuid
 from collections.abc import Callable
@@ -64,6 +64,7 @@ def register_in_auth(fake: FakeSupabaseAdmin, profile: Profile) -> None:
 def test_users_endpoints_as_inspector_return_403(
     client: TestClient, as_user: Callable[..., Profile], method: str, path: str
 ) -> None:
+    """RN-10: la gestión de usuarios es solo del Administrador; el inspector recibe 403."""
     as_user(UserRole.INSPECTOR)
 
     response = client.request(method, path, json={"is_active": False, **user_payload()})
@@ -82,6 +83,7 @@ def test_create_user_as_inspector_does_not_touch_auth(
 
 
 def test_list_users_without_token_returns_401(client: TestClient) -> None:
+    """RN-10: sin token → 401."""
     response = client.get("/api/users")
 
     assert response.status_code == 401
@@ -97,7 +99,7 @@ def test_list_users_with_admin_token_returns_200(client: TestClient, admin_token
 def test_list_users_with_inspector_token_returns_403(
     client: TestClient, inspector_token: str
 ) -> None:
-    """AUTH §5: inspector contra `/api/users` → 403."""
+    """AUTH §5 / RN-10: inspector contra `/api/users` → 403."""
     response = client.get("/api/users", headers={"Authorization": f"Bearer {inspector_token}"})
 
     assert response.status_code == 403

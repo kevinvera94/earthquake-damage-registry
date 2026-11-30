@@ -124,11 +124,10 @@ def test_pdf_unknown_building_returns_404(client: TestClient, inspector: Profile
 def test_pdf_without_user_is_rejected(
     client: TestClient, make_building: Callable[..., Building]
 ) -> None:
-    """RN-11: sin sesión no se genera. Hasta T-05, `get_current_user` responde 403; con la auth
-    real, una petición sin token responderá 401 (`test_auth`)."""
+    """RN-11: sin sesión no se genera; una petición sin token responde 401 (AUTH §5)."""
     response = client.get(f"/api/buildings/{make_building().id}/pdf")
 
-    assert response.status_code in (401, 403)
+    assert response.status_code == 401
     assert not response.content.startswith(b"%PDF")
 
 

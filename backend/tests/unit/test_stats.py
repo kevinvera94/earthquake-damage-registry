@@ -1,4 +1,5 @@
-"""RF-05-01 y RF-05-03: agregación de las cifras públicas sobre datos en memoria (TESTING §2.1)."""
+"""RF-05-01, RF-05-03 y RN-09: agregación de las cifras públicas sobre datos en memoria
+(TESTING §2.1, §2.5)."""
 
 from datetime import date, datetime, timezone
 
@@ -69,7 +70,8 @@ def test_build_stats_without_data() -> None:
 
 
 def test_public_stats_schema_is_closed() -> None:
-    """RF-05-02: el esquema no admite campos que no estén declarados."""
+    """RF-05-02 / RN-09: el esquema no admite campos que no estén declarados, así que no puede
+    llevar datos personales."""
     data = build_stats(COUNTS, {}, UPDATED).model_dump()
 
     with pytest.raises(ValidationError):
