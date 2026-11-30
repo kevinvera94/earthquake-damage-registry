@@ -48,7 +48,7 @@
 | T-04c | Pipeline CI/CD y protección de `main` (reasignada desde David Calambas) | Kevin Vera | Finalizado | 2026-11-26 | #16 |
 | X-KV-1 | Guía de ambiente local (`LOCAL-SETUP.md`) y `.gitattributes` con finales LF | Kevin Vera | Finalizado | 2026-11-26 | #18 |
 | T-21 | Carga de datos en producción (reasignada desde David Calambas) | Kevin Vera | Finalizado | 2026-11-30 | #47 |
-| T-22 | Pruebas de aceptación en producción (coordina; participan los tres) (reasignada desde David Calambas) | Kevin Vera | Pendiente | — | — |
+| T-22 | Pruebas de aceptación en producción (coordina; participan los tres) (reasignada desde David Calambas) | Kevin Vera | Finalizado | 2026-11-30 | #56 |
 | T-23 | Congelamiento y entrega (reasignada desde David Calambas) | Kevin Vera | Pendiente | — | — |
 
 ## Valentina Sepúlveda
@@ -82,7 +82,7 @@
 | T-18 | Exportación a PDF | David Calambas | Finalizado | 2026-11-30 | #39 |
 | T-21 | Carga de datos en producción (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-30 | #47 |
 | T-22a | Revisión de pruebas y cobertura (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #43 |
-| T-22 | Pruebas de aceptación en producción (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Pendiente | — | — |
+| T-22 | Pruebas de aceptación en producción (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-30 | #56 |
 | T-23 | Congelamiento y entrega (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Pendiente | — | — |
 | T-05 | Autenticación en el backend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-29 | #25 |
 | T-06 | Login en el frontend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-30 | #30 |
