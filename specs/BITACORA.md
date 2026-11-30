@@ -38,7 +38,7 @@
 | T-13a | API de usuarios | Kevin Vera | Finalizado | 2026-11-30 | #33 |
 | T-13b | UI de usuarios | Kevin Vera | Finalizado | 2026-11-30 | #35 |
 | T-16 | API de cifras públicas (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #34 |
-| T-17 | UI del área pública (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
+| T-17 | UI del área pública (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #41 |
 | T-19 | Generador de datos ficticios | Kevin Vera | Finalizado | 2026-11-30 | #37 |
 | T-20 | Documento de análisis algorítmico | Kevin Vera | Finalizado | 2026-11-30 | #42 |
 | T-02 | Esqueleto del frontend y archivos compartidos (reasignada desde Valentina Sepúlveda) | Kevin Vera | Finalizado | 2026-11-26 | #10 |
