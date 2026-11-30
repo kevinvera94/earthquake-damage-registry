@@ -66,9 +66,7 @@ def test_stats_counts_only_current_sticker(
     ]
 
 
-def test_stats_people_by_age_range(
-    client: TestClient, make_person: Callable[..., Person]
-) -> None:
+def test_stats_people_by_age_range(client: TestClient, make_person: Callable[..., Person]) -> None:
     """RF-05-01 CA-3: personas por rango etario, con los límites de cada rango."""
     for years in (0, 9, 10, 17, 18, 59, 60, 95):
         make_person(birth_date=years_ago(years))
