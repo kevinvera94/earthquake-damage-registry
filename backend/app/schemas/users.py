@@ -19,8 +19,9 @@ Email = Annotated[
         strip_whitespace=True, to_lower=True, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$"
     ),
 ]
-# Mínimo de Supabase Auth por defecto; 72 es el máximo que admite bcrypt
-Password = Annotated[str, Field(min_length=6, max_length=72)]
+# Mínimo del mockup para la contraseña inicial (igual en el frontend, T-13b); 72 es el máximo
+# que admite bcrypt
+Password = Annotated[str, Field(min_length=8, max_length=72)]
 
 
 class UserCreate(BaseModel):

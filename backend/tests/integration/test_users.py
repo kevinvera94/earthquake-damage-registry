@@ -220,7 +220,7 @@ def test_create_user_duplicate_email_returns_409_without_touching_auth(
         {"email": ""},
         {"full_name": "   "},
         {"role": "superuser"},
-        {"password": "12345"},
+        {"password": "1234567"},
         {"password": "x" * 73},
         {"is_active": False},
     ],
