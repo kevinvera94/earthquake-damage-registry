@@ -1,0 +1,33 @@
+/* Menú del área privada (mockup `#menu-privado`), horizontal bajo el encabezado. Usa los tokens
+   de global.css; los estilos nuevos van junto al componente (CODING-STANDARDS §2.1). */
+.menu-privado {
+  background: var(--blanco);
+  border-bottom: 1px solid var(--borde);
+}
+.menu-privado ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+.menu-privado a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.menu-privado a:hover {
+  background: var(--azul-claro);
+}
+.menu-privado a[aria-current='page'] {
+  border-bottom-color: var(--azul);
+  color: var(--azul-osc);
+}
