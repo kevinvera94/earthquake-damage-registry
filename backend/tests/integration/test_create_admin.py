@@ -122,3 +122,54 @@ def test_ensure_admin_failed_compensation_keeps_original_error(
 
     with pytest.raises(IntegrityError):
         ensure_admin(db_session, api, "otro@demo.test", "clave", "Ana Admin")
+
+
+@pytest.fixture
+def run_main(
+    db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> Callable[..., tuple[int, FakeAdminApi]]:
+    """Corre `main()` completo con el doble de la Admin API y una sesión **que se cierra** al
+    salir del `with`, como en producción, pero dentro de la transacción de la prueba."""
+    from sqlalchemy.orm import sessionmaker
+
+    from scripts import create_admin
+
+    api = FakeAdminApi()
+    factory = sessionmaker(bind=db_session.connection(), join_transaction_mode="create_savepoint")
+    monkeypatch.setattr(create_admin, "SessionLocal", factory)
+    monkeypatch.setattr(create_admin, "SupabaseAdminApi", lambda url, key: api)
+    for name, value in {
+        "admin_email": "admin@example.com",
+        "admin_password": "temporal-123",
+        "admin_name": "Admin Demo",
+        "supabase_service_role_key": "llave-de-prueba",
+    }.items():
+        monkeypatch.setattr(create_admin.settings, name, value)
+
+    def _run() -> tuple[int, FakeAdminApi]:
+        return create_admin.main(), api
+
+    return _run
+
+
+def test_main_creates_admin_and_reports_it(
+    run_main: Callable[..., tuple[int, FakeAdminApi]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Regresión (T-21): el mensaje final leía el perfil con la sesión ya cerrada y fallaba con
+    DetachedInstanceError, aunque el administrador sí quedaba creado."""
+    code, api = run_main()
+
+    assert code == 0
+    assert api.created == ["admin@example.com"]
+    assert "Administrador creado: admin@example.com" in capsys.readouterr().out
+
+
+def test_main_second_run_reports_existing_admin(
+    run_main: Callable[..., tuple[int, FakeAdminApi]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    run_main()
+
+    code, api = run_main()
+
+    assert code == 0
+    assert "Ya existía el administrador admin@example.com" in capsys.readouterr().out
