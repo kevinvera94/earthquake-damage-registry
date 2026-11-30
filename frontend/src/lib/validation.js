@@ -106,3 +106,20 @@ export function toInspectionPayload(values) {
     notes: notes || null,
   };
 }
+
+/**
+ * RF-02-05 CA-1 / RN-02: id de la inspección que dio el sticker vigente. Es la de
+ * `last_inspection_at`; si varias comparten esa fecha, la última registrada (el backend la toma
+ * con `>=`). `null` si la edificación no tiene inspecciones.
+ */
+export function currentInspectionId(building) {
+  if (!building?.last_inspection_at) return null;
+  const last = new Date(building.last_inspection_at).getTime();
+  const candidates = building.inspections.filter(
+    (inspection) => new Date(inspection.inspected_at).getTime() === last,
+  );
+  if (!candidates.length) return null;
+  return candidates.reduce((newest, inspection) =>
+    new Date(inspection.created_at) > new Date(newest.created_at) ? inspection : newest,
+  ).id;
+}

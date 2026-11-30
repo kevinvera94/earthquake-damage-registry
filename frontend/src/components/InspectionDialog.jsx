@@ -7,9 +7,17 @@ import { STICKERS } from '../lib/catalogs';
 import { toDateTimeInput } from '../lib/format';
 import { EARTHQUAKE_DATE_INPUT, toInspectionPayload, validateInspection } from '../lib/validation';
 
-// Las clases de global.css (portadas del mockup) usan los nombres en español
+// Mismo mapa que `StickerBadge.jsx`: un archivo de componente no puede exportar constantes sin
+// romper el fast refresh de Vite. Para tener una sola copia habría que llevarlo a `catalogs.js`
+// (archivo compartido, CODING-STANDARDS §3)
 const CSS_MODIFIER = { red: 'rojo', yellow: 'amarillo', green: 'verde' };
+
 const SAVE_ERROR = 'No fue posible registrar la inspección.';
+const VALIDATION_STATUS = 422;
+// El formulario ya validó sticker y observaciones: un 422 del servidor es por la fecha, p. ej. si
+// el reloj del dispositivo va adelantado respecto al del servidor
+const SERVER_DATE_ERROR =
+  'El servidor rechazó la fecha: no puede ser futura ni anterior al sismo. Revise la hora.';
 
 const emptyValues = () => ({ inspected_at: toDateTimeInput(), sticker: '', notes: '' });
 
@@ -55,7 +63,8 @@ export default function InspectionDialog({ buildingId, open, reinspection, onClo
       const saved = await createInspection(buildingId, toInspectionPayload(values));
       onSaved(saved);
     } catch (err) {
-      setApiError(err.detail ?? SAVE_ERROR);
+      if (err.status === VALIDATION_STATUS) setErrors({ inspected_at: SERVER_DATE_ERROR });
+      else setApiError(err.detail ?? SAVE_ERROR);
     } finally {
       setSaving(false);
     }
@@ -64,12 +73,14 @@ export default function InspectionDialog({ buildingId, open, reinspection, onClo
   const title = reinspection ? 'Registrar reinspección' : 'Registrar inspección';
 
   return (
-    // onClose: también cuando se cierra con Esc
+    // onClose: también cuando se cierra con Esc. Mientras se guarda no se puede cerrar: la
+    // inspección no se puede borrar y el usuario creería que no quedó registrada
     <dialog
       className="dialogo dialogo--ancho"
       ref={dialogRef}
       aria-labelledby="t-dlg-insp"
       onClose={onClose}
+      onCancel={(event) => saving && event.preventDefault()}
     >
       <form onSubmit={handleSubmit} noValidate>
         <h2 id="t-dlg-insp">{title}</h2>
@@ -155,7 +166,7 @@ export default function InspectionDialog({ buildingId, open, reinspection, onClo
         </div>
 
         <div className="dialogo__pie">
-          <button className="btn btn--fantasma" type="button" onClick={onClose}>
+          <button className="btn btn--fantasma" type="button" onClick={onClose} disabled={saving}>
             Cancelar
           </button>
           <button className="btn btn--primario" type="submit" disabled={saving}>

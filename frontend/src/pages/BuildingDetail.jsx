@@ -9,30 +9,56 @@ import { useAsync } from '../hooks/useAsync';
 import { getBuilding } from '../lib/api/buildings';
 import { COMUNAS, SECTORS, labelOf } from '../lib/catalogs';
 import { formatDateTime } from '../lib/format';
+import { currentInspectionId } from '../lib/validation';
 
 const NOT_FOUND = 404;
 const yesNo = (value) => (value ? 'Sí' : 'No');
 
+const SAVED = 'Inspección registrada.';
+const SAVED_CURRENT = 'Inspección registrada. Ahora es el sticker vigente.';
+const SAVED_HISTORY =
+  'Inspección registrada en el historial. El sticker vigente no cambia porque hay una ' +
+  'inspección más reciente.';
+const SAVED_NOT_RELOADED =
+  'Inspección registrada, pero no fue posible actualizar la ficha. Recargue la página antes de ' +
+  'registrar otra.';
+
 export default function BuildingDetail() {
   const { id } = useParams();
   const loadBuilding = useCallback(() => getBuilding(id), [id]);
-  const { data: building, error, loading, run: reload } = useAsync(loadBuilding);
+  const { data, error, loading, run: reload } = useAsync(loadBuilding);
+  // Al pasar a otra edificación no se muestran los datos de la anterior mientras carga
+  const building = data?.id === id ? data : null;
 
   const [inspecting, setInspecting] = useState(false);
   const [notice, setNotice] = useState('');
+  const [noticeFor, setNoticeFor] = useState(id);
+  if (noticeFor !== id) {
+    setNoticeFor(id);
+    setNotice('');
+  }
 
-  async function handleInspectionSaved() {
+  function openInspection() {
+    setNotice('');
+    setInspecting(true);
+  }
+
+  async function handleInspectionSaved(saved) {
     setInspecting(false);
-    // RF-02-04 CA-3: la ficha se recarga y muestra el nuevo sticker vigente y el historial
+    // Primero se confirma el guardado: las inspecciones no se borran, y sin este aviso un fallo
+    // de la recarga haría pensar que no quedó y llevaría a registrarla dos veces
+    setNotice(SAVED);
+    // RF-02-04 CA-3: la ficha se recarga con el sticker vigente y el historial. Una inspección
+    // con fecha anterior a la última solo entra al historial (RN-02)
     try {
-      await reload();
-      setNotice('Inspección registrada. El sticker vigente es el de la inspección más reciente.');
+      const updated = await reload();
+      setNotice(currentInspectionId(updated) === saved.id ? SAVED_CURRENT : SAVED_HISTORY);
     } catch {
-      // El error de la recarga ya queda en `error` y se muestra en la página
+      setNotice(SAVED_NOT_RELOADED);
     }
   }
 
-  if (loading && !building) {
+  if ((loading || !error) && !building) {
     return (
       <section className="wrap mt">
         <p aria-live="polite">Cargando la ficha…</p>
@@ -65,6 +91,7 @@ export default function BuildingDetail() {
   const comuna = labelOf(COMUNAS, building.comuna);
   const inspections = building.inspections;
   const reinspection = inspections.length > 0;
+  const currentId = currentInspectionId(building);
 
   return (
     <section className="wrap mt">
@@ -86,7 +113,7 @@ export default function BuildingDetail() {
           <Link className="btn btn--fantasma" to={`/app/edificaciones/${building.id}/editar`}>
             Editar edificación
           </Link>
-          <button className="btn btn--secundario" type="button" onClick={() => setInspecting(true)}>
+          <button className="btn btn--secundario" type="button" onClick={openInspection}>
             {reinspection ? 'Registrar reinspección' : 'Registrar inspección'}
           </button>
         </div>
@@ -137,12 +164,13 @@ export default function BuildingDetail() {
           {/* RF-02-05 CA-3: el backend las envía de la más reciente a la más antigua */}
           {reinspection ? (
             <ol className="historial">
-              {inspections.map((inspection, index) => (
+              {inspections.map((inspection) => (
                 <li key={inspection.id}>
                   <b>
                     {formatDateTime(inspection.inspected_at)}{' '}
                     <StickerBadge sticker={inspection.sticker} />
-                    {index === 0 && (
+                    {/* RF-02-05 CA-1: la del sticker vigente, también si hay fechas empatadas */}
+                    {inspection.id === currentId && (
                       <>
                         {' '}
                         <span className="etq etq--neutro">Vigente</span>
