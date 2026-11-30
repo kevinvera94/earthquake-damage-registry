@@ -4,10 +4,9 @@ import { createContext, useContext } from 'react';
 export const AuthContext = createContext(null);
 
 /**
- * `{ status, user, notice, loggedOutFrom, signIn, signOut }`.
+ * `{ status, user, notice, signIn, signOut }`.
  * - `status`: 'loading' | 'signedOut' | 'signedIn'
  * - `user`: el perfil de `/api/me`; `notice`: aviso para el login (p. ej. desactivado)
- * - `loggedOutFrom`: ruta desde la que el usuario usó "Cerrar sesión"
  */
 export function useAuth() {
   const context = useContext(AuthContext);

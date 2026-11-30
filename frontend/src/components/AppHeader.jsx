@@ -1,11 +1,18 @@
 // Encabezado del área privada (mockup `#cabecera-privada`): nombre y rol del usuario y cerrar
-// sesión (RF-01-01 CA-1, RF-01-02). Al salir, RequireAuth lleva a la página pública.
-import { Link } from 'react-router-dom';
+// sesión (RF-01-01 CA-1, RF-01-02). Al salir se va a la página pública (RF-01-02 CA-1).
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { USER_ROLES, labelOf } from '../lib/catalogs';
 
 export default function AppHeader() {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  // Se sale del área privada antes de cerrar la sesión: así RequireAuth no lleva al login
+  function handleSignOut() {
+    navigate('/', { replace: true });
+    signOut();
+  }
 
   return (
     <header className="cabecera cabecera--app">
@@ -38,7 +45,7 @@ export default function AppHeader() {
           <span className="usuario__nombre">
             {user.full_name} · {labelOf(USER_ROLES, user.role)}
           </span>
-          <button className="btn btn--fantasma btn--chico" type="button" onClick={signOut}>
+          <button className="btn btn--fantasma btn--chico" type="button" onClick={handleSignOut}>
             Cerrar sesión
           </button>
         </div>

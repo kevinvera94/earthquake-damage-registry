@@ -6,7 +6,7 @@ import ServerWakeNotice from './ServerWakeNotice';
 
 /** `role`: si se indica (p. ej. 'admin'), los demás roles ven un aviso en lugar de la página. */
 export default function RequireAuth({ role, children }) {
-  const { status, user, loggedOutFrom } = useAuth();
+  const { status, user } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') {
@@ -18,8 +18,6 @@ export default function RequireAuth({ role, children }) {
     );
   }
   if (status !== 'signedIn') {
-    // Tras "Cerrar sesión", a la página pública (RF-01-02 CA-1); si no, al login (RF-01-03 CA-1)
-    if (loggedOutFrom === location.pathname) return <Navigate to="/" replace />;
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   if (role && user.role !== role) {

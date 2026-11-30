@@ -6,9 +6,7 @@ import { getMe } from '../lib/api/users';
 import { NOT_CONFIGURED, profileErrorMessage, signInErrorMessage } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 
-// `loggedOutFrom`: ruta privada desde la que el usuario cerró sesión. En esa ruta RequireAuth lo
-// lleva a la página pública (RF-01-02 CA-1); en cualquier otra, al login (RF-01-03 CA-1)
-const SIGNED_OUT = { status: 'signedOut', user: null, notice: '', loggedOutFrom: null };
+const SIGNED_OUT = { status: 'signedOut', user: null, notice: '' };
 
 export default function AuthProvider({ children }) {
   const [state, setState] = useState(supabase ? { ...SIGNED_OUT, status: 'loading' } : SIGNED_OUT);
@@ -17,7 +15,7 @@ export default function AuthProvider({ children }) {
   const loadProfile = useCallback(async () => {
     try {
       const user = await getMe();
-      setState({ status: 'signedIn', user, notice: '', loggedOutFrom: null });
+      setState({ status: 'signedIn', user, notice: '' });
     } catch (error) {
       if (error.status === 401 || error.status === 403) await supabase.auth.signOut();
       const notice = profileErrorMessage(error);
@@ -41,11 +39,7 @@ export default function AuthProvider({ children }) {
     // callback: la librería lo desaconseja
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (active && event === 'SIGNED_OUT') {
-        setState((prev) => ({
-          ...SIGNED_OUT,
-          notice: prev.notice,
-          loggedOutFrom: prev.loggedOutFrom,
-        }));
+        setState((prev) => ({ ...SIGNED_OUT, notice: prev.notice }));
       }
     });
 
@@ -66,9 +60,10 @@ export default function AuthProvider({ children }) {
     [loadProfile],
   );
 
-  /** RF-01-02: cierra la sesión; las rutas privadas dejan de ser accesibles. */
+  /** RF-01-02: cierra la sesión; las rutas privadas dejan de ser accesibles. Quien la llama decide
+   * a dónde ir después (AppHeader lleva a la página pública). */
   const signOut = useCallback(async () => {
-    setState({ ...SIGNED_OUT, loggedOutFrom: window.location.pathname });
+    setState(SIGNED_OUT);
     if (supabase) await supabase.auth.signOut();
   }, []);
 
