@@ -1,6 +1,6 @@
 // Menú del área privada según el rol (RF-01-04 CA-3, T-13b).
 import { describe, expect, it } from 'vitest';
-import { privateMenuItems } from './menu';
+import { privateMenuItems, userIdentity } from './menu';
 
 const labels = (items) => items.map((item) => item.label);
 
@@ -25,5 +25,22 @@ describe('privateMenuItems', () => {
   ])('en %s solo marca "%s"', (pathname, expected) => {
     const current = privateMenuItems('admin', pathname).filter((item) => item.current);
     expect(labels(current)).toEqual([expected]);
+  });
+});
+
+describe('userIdentity', () => {
+  it('muestra nombre y rol (RF-01-01 CA-1)', () => {
+    expect(userIdentity({ full_name: 'Ana Gómez', role: 'inspector' })).toBe(
+      'Ana Gómez · Inspector',
+    );
+    expect(userIdentity({ full_name: 'Ana Gómez', role: 'admin' })).toBe(
+      'Ana Gómez · Administrador',
+    );
+  });
+
+  it('sin rol conocido o sin nombre, no deja el separador suelto', () => {
+    expect(userIdentity({ full_name: 'Ana Gómez', role: 'auditor' })).toBe('Ana Gómez');
+    expect(userIdentity({ full_name: '  ', role: 'inspector' })).toBe('Inspector');
+    expect(userIdentity(null)).toBe('');
   });
 });

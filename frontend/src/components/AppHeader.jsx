@@ -2,13 +2,12 @@
 // sesión (RF-01-01 CA-1, RF-01-02). Al salir se va a la página pública (RF-01-02 CA-1).
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { USER_ROLES, labelOf } from '../lib/catalogs';
+import { userIdentity } from '../lib/menu';
 import './AppHeader.css';
 
 export default function AppHeader() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const identity = `${user.full_name} · ${labelOf(USER_ROLES, user.role)}`;
 
   // Se sale del área privada antes de cerrar la sesión: así RequireAuth no lleva al login
   function handleSignOut() {
@@ -44,10 +43,7 @@ export default function AppHeader() {
           </span>
         </Link>
         <div className="usuario">
-          {/* `title`: en celular el nombre se recorta si es muy largo */}
-          <span className="usuario__nombre" title={identity}>
-            {identity}
-          </span>
+          <span className="usuario__nombre">{userIdentity(user)}</span>
           <button className="btn btn--fantasma btn--chico" type="button" onClick={handleSignOut}>
             Cerrar sesión
           </button>
