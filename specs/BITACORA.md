@@ -47,7 +47,7 @@
 | T-04b | Despliegue del backend y del frontend (reasignada desde David Calambas) | Kevin Vera | Finalizado | 2026-11-26 | #14, #15 |
 | T-04c | Pipeline CI/CD y protección de `main` (reasignada desde David Calambas) | Kevin Vera | Finalizado | 2026-11-26 | #16 |
 | X-KV-1 | Guía de ambiente local (`LOCAL-SETUP.md`) y `.gitattributes` con finales LF | Kevin Vera | Finalizado | 2026-11-26 | #18 |
-| T-21 | Carga de datos en producción (reasignada desde David Calambas) | Kevin Vera | En curso | 2026-11-30 | — |
+| T-21 | Carga de datos en producción (reasignada desde David Calambas) | Kevin Vera | Finalizado | 2026-11-30 | #47 |
 
 ## Valentina Sepúlveda
 
@@ -78,7 +78,7 @@
 | T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
 | T-12 | UI: personas | David Calambas | Pendiente | — | — |
 | T-18 | Exportación a PDF | David Calambas | En curso | 2026-11-30 | #39 |
-| T-21 | Carga de datos en producción (reasignada a Kevin Vera; ver su sección) | Kevin Vera | En curso | 2026-11-30 | — |
+| T-21 | Carga de datos en producción (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-30 | #47 |
 | T-22a | Revisión de pruebas y cobertura (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
