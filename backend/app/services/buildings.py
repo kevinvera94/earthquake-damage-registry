@@ -4,13 +4,21 @@ import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.errors import ConflictError, NotFoundError
-from app.models import Building, Inspection
-from app.schemas.buildings import BuildingCreate, BuildingUpdate
+from app.models import Building, Inspection, Person
+from app.schemas.buildings import (
+    BuildingCreate,
+    BuildingFilters,
+    BuildingListItem,
+    BuildingUpdate,
+)
+from app.schemas.common import Page
+from app.services.ages import today_colombia
+from app.services.filters import building_conditions
 
 # Nombre que PostgreSQL da a UNIQUE (cadastral_code) en la migración 0001 (RN-01)
 _DUPLICATE_MESSAGES = {
@@ -83,3 +91,35 @@ def update_building(db: Session, building_id: uuid.UUID, data: BuildingUpdate) -
             setattr(building, field, value)
     db.refresh(building)
     return building
+
+
+_LIST_COLUMNS = [name for name in BuildingListItem.model_fields if name != "people_count"]
+
+
+def search_buildings(db: Session, filters: BuildingFilters) -> Page[BuildingListItem]:
+    """RF-04-01 y RF-04-02: edificaciones que cumplen todos los filtros, de 20 en 20 con el
+    conteo total, la última inspección más reciente primero (CA-3)."""
+    conditions = building_conditions(filters, today_colombia())
+    total = db.scalar(select(func.count()).select_from(Building).where(*conditions))
+
+    # DATA-MODEL §4.3: subconsulta COUNT por edificación. Correlacionada y en el SELECT, solo
+    # se calcula para las filas de la página y usa el índice de `people.building_id`
+    people_count = (
+        select(func.count())
+        .where(Person.building_id == Building.id)
+        .correlate(Building)
+        .scalar_subquery()
+    )
+    # Solo las columnas de la tabla de resultados (RF-04-02 CA-1)
+    columns = [getattr(Building, name) for name in _LIST_COLUMNS]
+    rows = db.execute(
+        select(*columns, people_count.label("people_count"))
+        .where(*conditions)
+        # API §3.2; `cadastral_code` es único, así que el orden es estable entre páginas
+        .order_by(Building.last_inspection_at.desc().nulls_last(), Building.cadastral_code)
+        .offset((filters.page - 1) * filters.page_size)
+        .limit(filters.page_size)
+    ).all()
+
+    items = [BuildingListItem.model_validate(row) for row in rows]
+    return Page(items=items, total=total, page=filters.page, page_size=filters.page_size)
