@@ -77,7 +77,7 @@
 | T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
 | T-12 | UI: personas | David Calambas | Pendiente | — | — |
 | T-18 | Exportación a PDF | David Calambas | En curso | 2026-11-30 | #39 |
-| T-21 | Carga de datos en producción | David Calambas | En curso | 2026-11-30 | — |
+| T-21 | Carga de datos en producción | David Calambas | En curso | 2026-11-30 | #45 |
 | T-22a | Revisión de pruebas y cobertura (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
