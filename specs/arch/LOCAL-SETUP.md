@@ -154,13 +154,6 @@ alembic current          # debe mostrar: 0001 (head)
 ```
 Repite `alembic upgrade head` cada vez que `main` traiga una migración nueva (las crea solo Kevin).
 
-**Datos ficticios (opcional)**, para probar la consulta y las cifras con volumen real (T-19, RF-06-01). Las inspecciones necesitan un usuario que las firme. En local basta un perfil sin cuenta de Supabase, porque solo sirve como inspector y no puede iniciar sesión:
-```bash
-docker exec edr-dev-pg psql -U postgres -c "insert into profiles (id, full_name, email, role) values (gen_random_uuid(), 'Inspector Local', 'inspector.local@example.com', 'inspector')"
-python -m scripts.seed --reset --yes    # 6.043 edificaciones en segundos; no borra usuarios
-```
-`--yes` omite la confirmación de `--reset`. Úsalo solo contra tu BD local, **nunca** contra producción.
-
 ### 4.4 Levantar el backend
 ```bash
 uvicorn app.main:app --reload

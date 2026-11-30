@@ -16,7 +16,6 @@ algo falla, la BD queda como estaba.
 """
 
 import argparse
-import logging
 import random
 import sys
 import time
@@ -41,15 +40,18 @@ from app.enums import (
     Tenure,
 )
 from app.models import Building, Inspection, Person, Profile
-from app.services.people import normalize_name
 
-logger = logging.getLogger(__name__)
+# Mismo cálculo de años que `age()`, para que la edad generada sea la que muestra la app
+from app.services.ages import _years_before
+from app.services.people import normalize_name
 
 DEFAULT_BUILDINGS = 6043
 DEFAULT_SEED = 42
 BATCH_SIZE = 1000
 
-# Fecha de corte fija: con la misma semilla, las mismas fechas y edades, se corra cuando se corra
+# Fecha de corte fija: con la misma semilla, las mismas fechas y edades, se corra cuando se corra.
+# La app calcula la edad con la fecha de hoy, así que con los meses algunas personas cambian de
+# rango y un RC o una TI quedan con más edad de la habitual. Para una demo de días es aceptable
 REFERENCE_DATE = date(2026, 11, 28)
 COLOMBIA = timezone(timedelta(hours=-5))
 EARTHQUAKE_AT = datetime(2026, 8, 10, tzinfo=COLOMBIA)
@@ -148,16 +150,19 @@ def _address(rng: random.Random) -> str:
 
 
 def _inspection_dates(rng: random.Random, visits: int) -> list[datetime]:
-    """Fechas crecientes entre el sismo y el corte; la primera visita, casi siempre en las
-    primeras semanas (inspección rápida)."""
+    """Fechas al minuto, como las registraría un inspector, y estrictamente crecientes: así la
+    última visita es una sola (RN-02). La primera, casi siempre en las primeras semanas."""
     total = (LAST_INSPECTION_AT - EARTHQUAKE_AT).total_seconds()
-    first = EARTHQUAKE_AT + timedelta(seconds=total * rng.random() ** 2.5)
-    dates = [first]
+    dates = [_to_minute(EARTHQUAKE_AT + timedelta(seconds=total * rng.random() ** 2.5))]
     for _ in range(visits - 1):
         remaining = (LAST_INSPECTION_AT - dates[-1]).total_seconds()
-        dates.append(dates[-1] + timedelta(seconds=remaining * rng.uniform(0.2, 0.9)))
-    # Hora redonda al minuto, como la registraría un inspector
-    return [d.replace(second=0, microsecond=0) for d in dates]
+        candidate = _to_minute(dates[-1] + timedelta(seconds=remaining * rng.uniform(0.2, 0.9)))
+        dates.append(max(candidate, dates[-1] + timedelta(minutes=1)))
+    return dates
+
+
+def _to_minute(moment: datetime) -> datetime:
+    return moment.replace(second=0, microsecond=0)
 
 
 def _sticker_history(rng: random.Random, final: Sticker, visits: int) -> list[Sticker]:
@@ -187,14 +192,6 @@ def _document(
         if (doc_type, number) not in used:
             used.add((doc_type, number))
             return doc_type, number
-
-
-def _years_before(day: date, years: int) -> date:
-    """Mismo día `years` años antes; un 29 de febrero pasa al 28 si ese año no es bisiesto."""
-    try:
-        return day.replace(year=day.year - years)
-    except ValueError:
-        return day.replace(year=day.year - years, day=28)
 
 
 def _birth_date(rng: random.Random) -> tuple[date, int]:
@@ -254,6 +251,9 @@ def generate(
     """Filas de `buildings`, `inspections` y `people` listas para insertar. Función pura: misma
     semilla e inspectores, mismo resultado."""
     rng = random.Random(seed)
+    # El inspector sale de otro generador: cuántos números consume `choice` depende de cuántos
+    # usuarios haya, y no debe cambiar los demás datos de una BD a otra (CA-1)
+    inspector_rng = random.Random(seed)
     fake = Faker("es_CO")
     fake.seed_instance(seed)
     inspectors = sorted(inspector_ids)
@@ -279,7 +279,7 @@ def generate(
                 {
                     "id": _uuid(rng),
                     "building_id": building_id,
-                    "inspector_id": rng.choice(inspectors),
+                    "inspector_id": inspector_rng.choice(inspectors),
                     "inspected_at": inspected_at,
                     "sticker": sticker,
                     "notes": rng.choice(NOTES) if rng.random() < 0.6 else None,

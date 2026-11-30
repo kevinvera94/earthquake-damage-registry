@@ -3,7 +3,6 @@
 import uuid
 from collections import Counter
 from collections.abc import Callable
-from datetime import date
 
 import pytest
 from sqlalchemy import func, select
@@ -30,6 +29,21 @@ def count(db_session: Session, model: type) -> int:
 # ---------------------------------------------------------------------------
 # Generación (sin BD)
 # ---------------------------------------------------------------------------
+
+
+def test_generate_same_data_whatever_the_number_of_users() -> None:
+    """CA-1: local (un usuario) y producción (varios) dan las mismas edificaciones y personas;
+    solo cambia quién firma cada inspección."""
+    one = seed.generate(50, seed=7, inspector_ids=[uuid.UUID(int=1)])
+    three = seed.generate(50, seed=7, inspector_ids=[uuid.UUID(int=n) for n in (1, 2, 3)])
+
+    assert one["buildings"] == three["buildings"]
+    assert one["people"] == three["people"]
+    without_inspector = [
+        [{k: v for k, v in i.items() if k != "inspector_id"} for i in run["inspections"]]
+        for run in (one, three)
+    ]
+    assert without_inspector[0] == without_inspector[1]
 
 
 def test_generate_same_seed_same_data() -> None:
@@ -66,8 +80,12 @@ def test_generate_current_sticker_is_the_latest_inspection(rows: dict[str, list[
 
 
 def test_generate_inspections_between_earthquake_and_cutoff(rows: dict[str, list[dict]]) -> None:
-    """RF-02-04 CA-2: ni antes del sismo ni después del corte."""
+    """RF-02-04 CA-2: ni antes del sismo ni después del corte; al minuto y sin dos visitas a la
+    misma hora en una edificación (la última es una sola, RN-02)."""
+    moments = [(i["building_id"], i["inspected_at"]) for i in rows["inspections"]]
+    assert len(set(moments)) == len(moments)
     for inspection in rows["inspections"]:
+        assert inspection["inspected_at"].second == 0
         assert seed.EARTHQUAKE_AT <= inspection["inspected_at"] <= seed.LAST_INSPECTION_AT
         assert inspection["inspector_id"] in INSPECTORS
 
@@ -221,15 +239,3 @@ def test_main_reset_without_confirmation_changes_nothing(
 def test_main_rejects_zero_buildings() -> None:
     with pytest.raises(SystemExit):
         seed.main(["--buildings", "0"])
-
-
-@pytest.mark.parametrize(
-    ("day", "years", "expected"),
-    [
-        (date(2026, 11, 28), 10, date(2016, 11, 28)),
-        (date(2028, 2, 29), 1, date(2027, 2, 28)),
-        (date(2028, 2, 29), 4, date(2024, 2, 29)),
-    ],
-)
-def test_years_before_handles_leap_day(day: date, years: int, expected: date) -> None:
-    assert seed._years_before(day, years) == expected
