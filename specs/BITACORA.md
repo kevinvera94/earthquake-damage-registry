@@ -37,7 +37,7 @@
 | T-06 | Login en el frontend (reasignada a David Calambas; ver su sección) | David Calambas | Finalizado | 2026-11-30 | #30 |
 | T-13a | API de usuarios | Kevin Vera | Pendiente | — | — |
 | T-13b | UI de usuarios | Kevin Vera | Pendiente | — | — |
-| T-16 | API de cifras públicas | Kevin Vera | Pendiente | — | — |
+| T-16 | API de cifras públicas (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
 | T-17 | UI del área pública | Kevin Vera | Pendiente | — | — |
 | T-19 | Generador de datos ficticios | Kevin Vera | Pendiente | — | — |
 | T-20 | Documento de análisis algorítmico | Kevin Vera | Pendiente | — | — |
@@ -59,6 +59,7 @@
 | T-11 | UI: ficha e inspección | Valentina Sepúlveda | Finalizado | 2026-11-30 | #28 |
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Finalizado | 2026-11-30 | #27 |
 | T-15 | UI de consulta | Valentina Sepúlveda | Finalizado | 2026-11-30 | #29 |
+| T-16 | API de cifras públicas (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Pendiente | — | — |
 
 ## David Calambas
 
