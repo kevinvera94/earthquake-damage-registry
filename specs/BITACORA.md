@@ -60,7 +60,7 @@
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Finalizado | 2026-11-30 | #27 |
 | T-15 | UI de consulta | Valentina Sepúlveda | Finalizado | 2026-11-30 | #29 |
 | T-16 | API de cifras públicas (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #34 |
-| T-17 | UI del área pública (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Pendiente | — | — |
+| T-17 | UI del área pública (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | En curso | 2026-11-30 | — |
 
 ## David Calambas
 
