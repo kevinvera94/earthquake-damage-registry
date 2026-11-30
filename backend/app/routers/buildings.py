@@ -1,11 +1,13 @@
 """Router: Edificaciones: búsqueda, registro, edición, consulta y PDF (MOD-02, MOD-04)."""
 
 import uuid
+from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app import pdf
 from app.auth import get_current_user
 from app.db import get_db
 from app.models import Building, Profile
@@ -73,3 +75,23 @@ def update_building(
 ) -> Building:
     """RF-02-03: edita una edificación (sin código catastral ni sticker)."""
     return buildings_service.update_building(db, building_id, data)
+
+
+@router.get(
+    "/{building_id}/pdf",
+    response_class=Response,
+    status_code=status.HTTP_200_OK,
+    responses={200: {"content": {"application/pdf": {}}, "description": "PDF de la ficha"}},
+)
+def export_building_pdf(
+    building_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    user: Profile = Depends(get_current_user),
+) -> Response:
+    """RF-04-04: descarga el PDF de la ficha de la edificación (RN-11)."""
+    filename, content = pdf.build_building_pdf(db, building_id, user, datetime.now(timezone.utc))
+    return Response(
+        content=content,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

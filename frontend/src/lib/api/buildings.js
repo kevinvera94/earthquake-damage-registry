@@ -29,3 +29,8 @@ export function getBuilding(buildingId) {
 export function updateBuilding(buildingId, changes) {
   return api.patch(`/api/buildings/${buildingId}`, changes);
 }
+
+/** RF-04-04: descarga el PDF con el token de la sesión. */
+export function getBuildingPdf(buildingId) {
+  return api.getBlob(`/api/buildings/${buildingId}/pdf`);
+}

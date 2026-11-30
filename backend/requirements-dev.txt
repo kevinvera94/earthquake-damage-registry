@@ -6,3 +6,6 @@ flake8==7.5.0
 pytest==9.2.0
 pytest-cov==7.1.0
 httpx==0.29.0
+# Datos ficticios con nombres de Colombia para scripts/seed.py (T-19, RF-06-01 CA-5). Solo local
+# y CI: el generador no corre en Render
+Faker==40.40.0
