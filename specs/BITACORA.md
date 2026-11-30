@@ -56,7 +56,7 @@
 | T-07 | API de edificaciones *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #22 |
 | T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #23 |
 | T-08 | API de inspecciones | Valentina Sepúlveda | Finalizado | 2026-11-29 | #26 |
-| T-11 | UI: ficha e inspección | Valentina Sepúlveda | Pendiente | — | — |
+| T-11 | UI: ficha e inspección | Valentina Sepúlveda | En curso | 2026-11-30 | — |
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Finalizado | 2026-11-30 | #27 |
 | T-15 | UI de consulta | Valentina Sepúlveda | Pendiente | — | — |
 

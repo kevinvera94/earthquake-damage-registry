@@ -37,3 +37,26 @@ export function formatDateTime(isoString) {
 export function formatNumber(value) {
   return numberFormatter.format(value);
 }
+
+// Colombia no tiene horario de verano: UTC−5 todo el año (igual que el backend)
+const COLOMBIA_OFFSET = '-05:00';
+const COLOMBIA_OFFSET_MS = -5 * 60 * 60 * 1000;
+const DATE_TIME_INPUT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+/**
+ * Valor para un `<input type="datetime-local">` en hora de Colombia, al minuto:
+ * `2026-11-24T14:30:45Z` → `2026-11-24T09:30`. Por defecto, ahora.
+ */
+export function toDateTimeInput(date = new Date()) {
+  return new Date(date.getTime() + COLOMBIA_OFFSET_MS).toISOString().slice(0, 16);
+}
+
+/**
+ * Interpreta el valor de un `datetime-local` como hora de Colombia, sin importar la zona del
+ * dispositivo: `2026-11-24T09:30` → `2026-11-24T09:30:00-05:00`. Vacío si no es válido.
+ */
+export function fromDateTimeInput(value) {
+  if (!DATE_TIME_INPUT.test(value ?? '')) return '';
+  const iso = `${value}:00${COLOMBIA_OFFSET}`;
+  return Number.isNaN(new Date(iso).getTime()) ? '' : iso;
+}
