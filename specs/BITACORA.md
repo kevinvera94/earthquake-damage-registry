@@ -62,7 +62,7 @@
 | T-15 | UI de consulta | Valentina Sepúlveda | Finalizado | 2026-11-30 | #29 |
 | T-16 | API de cifras públicas (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #34 |
 | T-17 | UI del área pública (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #41 |
-| T-22a | Revisión de pruebas y cobertura (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | En curso | 2026-11-30 | — |
+| T-22a | Revisión de pruebas y cobertura (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #43 |
 
 ## David Calambas
 
@@ -76,10 +76,10 @@
 | T-04d | Verificación post-despliegue y mantener activo | David Calambas | Finalizado | 2026-11-26 | #20 |
 | T-04e | Runbook de despliegue y reversión | David Calambas | En curso | 2026-11-29 | #21 |
 | T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
-| T-12 | UI: personas | David Calambas | En curso | 2026-11-30 | #46 |
+| T-12 | UI: personas | David Calambas | Finalizado | 2026-11-30 | #46 |
 | T-18 | Exportación a PDF | David Calambas | En curso | 2026-11-30 | #39 |
 | T-21 | Carga de datos en producción (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-30 | #47 |
-| T-22a | Revisión de pruebas y cobertura (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
+| T-22a | Revisión de pruebas y cobertura (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Finalizado | 2026-11-30 | #43 |
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
 | T-05 | Autenticación en el backend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-29 | #25 |
