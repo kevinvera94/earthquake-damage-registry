@@ -38,7 +38,7 @@
 | T-13a | API de usuarios | Kevin Vera | Finalizado | 2026-11-30 | #33 |
 | T-13b | UI de usuarios | Kevin Vera | Finalizado | 2026-11-30 | #35 |
 | T-16 | API de cifras públicas (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
-| T-17 | UI del área pública | Kevin Vera | Pendiente | — | — |
+| T-17 | UI del área pública (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
 | T-19 | Generador de datos ficticios | Kevin Vera | Pendiente | — | — |
 | T-20 | Documento de análisis algorítmico | Kevin Vera | Pendiente | — | — |
 | T-02 | Esqueleto del frontend y archivos compartidos (reasignada desde Valentina Sepúlveda) | Kevin Vera | Finalizado | 2026-11-26 | #10 |
@@ -60,6 +60,7 @@
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Finalizado | 2026-11-30 | #27 |
 | T-15 | UI de consulta | Valentina Sepúlveda | Finalizado | 2026-11-30 | #29 |
 | T-16 | API de cifras públicas (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Pendiente | — | — |
+| T-17 | UI del área pública (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Pendiente | — | — |
 
 ## David Calambas
 
