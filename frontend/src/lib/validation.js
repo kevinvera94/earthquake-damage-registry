@@ -136,3 +136,48 @@ export function validateDateRange(from, to) {
   if (from && to && from > to) return 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
   return '';
 }
+
+// ---------------------------------------------------------------------------
+// Inicio de sesión (T-06, MOD-01)
+// ---------------------------------------------------------------------------
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** RF-01-01: correo con forma válida y contraseña obligatoria. Devuelve `{ campo: mensaje }`. */
+export function validateLogin({ email, password }) {
+  const errors = {};
+  if (!email?.trim()) errors.email = 'Escriba su correo.';
+  else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Escriba un correo válido.';
+  if (!password) errors.password = 'Escriba su contraseña.';
+  return errors;
+}
+
+// ---------------------------------------------------------------------------
+// Usuario (T-13b, MOD-01)
+// ---------------------------------------------------------------------------
+
+// Mínimo del mockup para la contraseña inicial. El máximo es de bcrypt y se mide en bytes: una
+// letra con tilde o la ñ ocupan 2
+export const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_BYTES = 72;
+
+/** RF-01-04: nombre, correo válido, rol y contraseña inicial. Devuelve `{ campo: mensaje }`. */
+export function validateUser({ full_name, email, role, password }) {
+  const errors = {};
+  if (!full_name?.trim()) errors.full_name = 'Escriba el nombre completo.';
+  if (!email?.trim()) errors.email = 'Escriba el correo.';
+  else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Escriba un correo válido.';
+  if (!role) errors.role = 'Elija el rol.';
+  if (!password) errors.password = 'Escriba la contraseña inicial.';
+  else if (password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `La contraseña inicial debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  } else if (new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) {
+    errors.password = 'La contraseña inicial es demasiado larga. Use una más corta.';
+  }
+  return errors;
+}
+
+/** Cuerpo para la API (API §3.3). El correo va en minúsculas; la contraseña, tal cual. */
+export function toUserPayload({ full_name, email, role, password }) {
+  return { full_name: full_name.trim(), email: email.trim().toLowerCase(), role, password };
+}

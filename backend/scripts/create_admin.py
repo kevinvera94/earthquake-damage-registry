@@ -14,12 +14,8 @@ Uso, desde `backend/` y con `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `SUPA
 Sin credenciales en el código (RF-01-06 CA-1). Nunca imprime la contraseña ni la llave.
 """
 
-import json
 import sys
 import urllib.error
-import urllib.request
-import uuid
-from typing import Any, Protocol
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -27,58 +23,9 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.db import SessionLocal
 from app.enums import UserRole
+from app.errors import DomainError
 from app.models import Profile
-
-# Usuarios por página al buscar en la Admin API. Muy por encima de los usuarios del proyecto
-_PER_PAGE = 1000
-
-
-class AdminApi(Protocol):
-    """Lo que el script necesita de la Admin API de Supabase. Las pruebas usan un doble."""
-
-    def find_user_id(self, email: str) -> uuid.UUID | None: ...
-
-    def create_user(self, email: str, password: str) -> uuid.UUID: ...
-
-    def delete_user(self, user_id: uuid.UUID) -> None: ...
-
-
-class SupabaseAdminApi:
-    """Cliente mínimo de la Admin API (`/auth/v1/admin/users`) con la librería estándar."""
-
-    def __init__(self, supabase_url: str, service_role_key: str) -> None:
-        self._base = f"{supabase_url.rstrip('/')}/auth/v1/admin/users"
-        self._headers = {
-            "apikey": service_role_key,
-            "Authorization": f"Bearer {service_role_key}",
-            "Content-Type": "application/json",
-        }
-
-    def _request(self, method: str, url: str, body: dict[str, Any] | None = None) -> Any:
-        data = json.dumps(body).encode() if body is not None else None
-        request = urllib.request.Request(url, data=data, headers=self._headers, method=method)
-        with urllib.request.urlopen(request, timeout=20) as response:  # noqa: S310 (URL fija)
-            raw = response.read()
-        return json.loads(raw) if raw else None
-
-    def find_user_id(self, email: str) -> uuid.UUID | None:
-        page = 1
-        while True:
-            result = self._request("GET", f"{self._base}?page={page}&per_page={_PER_PAGE}")
-            users = result.get("users", [])
-            for user in users:
-                if (user.get("email") or "").lower() == email.lower():
-                    return uuid.UUID(user["id"])
-            if len(users) < _PER_PAGE:
-                return None
-            page += 1
-
-    def create_user(self, email: str, password: str) -> uuid.UUID:
-        body = {"email": email, "password": password, "email_confirm": True}
-        return uuid.UUID(self._request("POST", self._base, body)["id"])
-
-    def delete_user(self, user_id: uuid.UUID) -> None:
-        self._request("DELETE", f"{self._base}/{user_id}")
+from app.supabase_admin import AdminApi, SupabaseAdminApi, SupabaseError
 
 
 def ensure_admin(
@@ -136,11 +83,13 @@ def main() -> int:
             profile, created = ensure_admin(
                 db, api, settings.admin_email, settings.admin_password, settings.admin_name
             )
-    except urllib.error.HTTPError as exc:
-        # El cuerpo trae el motivo de Supabase (p. ej. contraseña débil); no trae secretos
-        print(
-            f"Supabase respondió {exc.code}: {exc.read().decode(errors='replace')}", file=sys.stderr
-        )
+    except DomainError as exc:
+        # Rechazo conocido de Supabase, ya traducido (p. ej. contraseña débil)
+        print(exc.detail, file=sys.stderr)
+        return 1
+    except SupabaseError as exc:
+        # El mensaje trae el código y el cuerpo con el motivo de Supabase; no trae secretos
+        print(exc, file=sys.stderr)
         return 1
     except urllib.error.URLError as exc:
         print(f"No fue posible conectar con Supabase: {exc.reason}", file=sys.stderr)

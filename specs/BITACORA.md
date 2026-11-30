@@ -34,10 +34,10 @@
 | T-01 | Esqueleto del backend y archivos compartidos | Kevin Vera | Finalizado | 2026-11-26 | #9 |
 | T-03 | Modelo de datos y migración inicial | Kevin Vera | Finalizado | 2026-11-26 | #11 |
 | T-05 | Autenticación en el backend (reasignada a David Calambas; ver su sección) | David Calambas | Finalizado | 2026-11-29 | #25 |
-| T-06 | Login en el frontend | Kevin Vera | Pendiente | — | — |
-| T-13a | API de usuarios | Kevin Vera | Pendiente | — | — |
-| T-13b | UI de usuarios | Kevin Vera | Pendiente | — | — |
-| T-16 | API de cifras públicas | Kevin Vera | Pendiente | — | — |
+| T-06 | Login en el frontend (reasignada a David Calambas; ver su sección) | David Calambas | Finalizado | 2026-11-30 | #30 |
+| T-13a | API de usuarios | Kevin Vera | Finalizado | 2026-11-30 | #33 |
+| T-13b | UI de usuarios | Kevin Vera | Finalizado | 2026-11-30 | #35 |
+| T-16 | API de cifras públicas (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
 | T-17 | UI del área pública | Kevin Vera | Pendiente | — | — |
 | T-19 | Generador de datos ficticios | Kevin Vera | Pendiente | — | — |
 | T-20 | Documento de análisis algorítmico | Kevin Vera | Pendiente | — | — |
@@ -56,9 +56,10 @@
 | T-07 | API de edificaciones *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #22 |
 | T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #23 |
 | T-08 | API de inspecciones | Valentina Sepúlveda | Finalizado | 2026-11-29 | #26 |
-| T-11 | UI: ficha e inspección | Valentina Sepúlveda | En curso | 2026-11-30 | — |
+| T-11 | UI: ficha e inspección | Valentina Sepúlveda | Finalizado | 2026-11-30 | #28 |
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Finalizado | 2026-11-30 | #27 |
-| T-15 | UI de consulta | Valentina Sepúlveda | En curso | 2026-11-30 | — |
+| T-15 | UI de consulta | Valentina Sepúlveda | Finalizado | 2026-11-30 | #29 |
+| T-16 | API de cifras públicas (reasignada por Kevin Vera el 2026-11-30) | Valentina Sepúlveda | Pendiente | — | — |
 
 ## David Calambas
 
@@ -79,3 +80,4 @@
 | T-22 | Pruebas de aceptación en producción (coordina; participan los tres) | David Calambas | Pendiente | — | — |
 | T-23 | Congelamiento y entrega | David Calambas | Pendiente | — | — |
 | T-05 | Autenticación en el backend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-29 | #25 |
+| T-06 | Login en el frontend (reasignada por Kevin Vera el 2026-11-29) | David Calambas | Finalizado | 2026-11-30 | #30 |
