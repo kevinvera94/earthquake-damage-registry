@@ -123,3 +123,16 @@ export function currentInspectionId(building) {
     new Date(inspection.created_at) > new Date(newest.created_at) ? inspection : newest,
   ).id;
 }
+
+// ---------------------------------------------------------------------------
+// Consulta (T-15, MOD-04)
+// ---------------------------------------------------------------------------
+
+/**
+ * RF-04-01: el rango de fechas de la última inspección no puede ir al revés (la API responde
+ * 422). Fechas `AAAA-MM-DD`; `''` si está bien o falta un extremo.
+ */
+export function validateDateRange(from, to) {
+  if (from && to && from > to) return 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
+  return '';
+}
