@@ -1,6 +1,12 @@
 // TESTING §3.1: fechas en America/Bogota (el backend envía UTC).
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, formatNumber } from './format';
+import {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  fromDateTimeInput,
+  toDateTimeInput,
+} from './format';
 
 describe('formatDate', () => {
   it('convierte de UTC a la fecha de Colombia', () => {
@@ -23,4 +29,36 @@ describe('formatNumber', () => {
   it('usa punto de miles', () => {
     expect(formatNumber(6043)).toBe('6.043');
   });
+});
+
+describe('toDateTimeInput', () => {
+  it('da la hora de Colombia al minuto para un datetime-local', () => {
+    expect(toDateTimeInput(new Date('2026-11-24T14:30:45Z'))).toBe('2026-11-24T09:30');
+  });
+
+  it('cambia de día cuando en Colombia todavía es el día anterior', () => {
+    expect(toDateTimeInput(new Date('2026-08-11T03:00:00Z'))).toBe('2026-08-10T22:00');
+  });
+
+  it('por defecto usa la hora actual', () => {
+    expect(toDateTimeInput()).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+  });
+});
+
+describe('fromDateTimeInput', () => {
+  it('interpreta el valor como hora de Colombia', () => {
+    expect(fromDateTimeInput('2026-11-24T09:30')).toBe('2026-11-24T09:30:00-05:00');
+  });
+
+  it('ida y vuelta conserva el instante al minuto', () => {
+    const value = toDateTimeInput(new Date('2026-09-01T15:07:00Z'));
+    expect(new Date(fromDateTimeInput(value)).toISOString()).toBe('2026-09-01T15:07:00.000Z');
+  });
+
+  it.each(['', null, undefined, '2026-11-24', '24/11/2026 09:30', '2026-13-40T99:99'])(
+    'devuelve vacío si el valor no es válido: %s',
+    (value) => {
+      expect(fromDateTimeInput(value)).toBe('');
+    },
+  );
 });

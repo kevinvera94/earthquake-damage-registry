@@ -1,6 +1,4 @@
-// Sección "Personas ocupantes" de la ficha (MOD-03). T-11 la inserta en `BuildingDetail`:
-//   <PeopleSection buildingId={building.id} people={building.people} onChange={reload} />
-// `onChange` vuelve a cargar la ficha después de agregar, editar o retirar.
+// Personas ocupantes de la ficha (RF-03-05). onChange recarga la lista tras cada cambio.
 import { useState } from 'react';
 import { createPerson, deletePerson, updatePerson } from '../lib/api/people';
 import PeopleTable from './PeopleTable';
@@ -12,13 +10,22 @@ export default function PeopleSection({ buildingId, people, onChange }) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
+  async function refreshPeople() {
+    try {
+      await onChange();
+    } catch {
+      setError('El cambio se guardó. Recargue la ficha para actualizar la lista.');
+    }
+  }
+
   async function handleSubmit(payload) {
+    setError('');
     // Si la API falla, PersonForm muestra el `detail` (p. ej. el 409 de RN-06)
     if (editing) await updatePerson(editing.id, payload);
     else await createPerson(buildingId, payload);
     setNotice(editing ? 'Persona actualizada.' : 'Persona agregada.');
     setEditing(undefined);
-    onChange();
+    await refreshPeople();
   }
 
   async function handleRemove(person) {
@@ -26,7 +33,7 @@ export default function PeopleSection({ buildingId, people, onChange }) {
     try {
       await deletePerson(person.id);
       setNotice('Persona retirada de la edificación.');
-      onChange();
+      await refreshPeople();
     } catch (apiError) {
       setError(apiError.detail ?? 'No fue posible retirar a la persona.');
     }
