@@ -18,6 +18,7 @@ import sys
 import urllib.error
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -101,6 +102,10 @@ def main() -> int:
         return 1
     except urllib.error.URLError as exc:
         print(f"No fue posible conectar con Supabase: {exc.reason}", file=sys.stderr)
+        return 1
+    except SQLAlchemyError as exc:
+        # Sin la URL ni los parámetros: solo el tipo de error y su causa en la BD
+        print(f"Error de base de datos ({type(exc).__name__}): {exc.orig or exc}", file=sys.stderr)
         return 1
 
     if created:
