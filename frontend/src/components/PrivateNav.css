@@ -31,3 +31,16 @@
   border-bottom-color: var(--azul);
   color: var(--azul-osc);
 }
+
+/* En celular las opciones pasan a una segunda línea en lugar de quedar cortadas: el desplazamiento
+   lateral no se notaba y "Usuarios" quedaba fuera de la pantalla (RNF-03) */
+@media (max-width: 640px) {
+  .menu-privado ul {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .menu-privado a {
+    padding: 0 0.6rem;
+    font-size: 0.875rem;
+  }
+}

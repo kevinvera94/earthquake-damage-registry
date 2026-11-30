@@ -3,10 +3,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { USER_ROLES, labelOf } from '../lib/catalogs';
+import './AppHeader.css';
 
 export default function AppHeader() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const identity = `${user.full_name} · ${labelOf(USER_ROLES, user.role)}`;
 
   // Se sale del área privada antes de cerrar la sesión: así RequireAuth no lleva al login
   function handleSignOut() {
@@ -42,8 +44,9 @@ export default function AppHeader() {
           </span>
         </Link>
         <div className="usuario">
-          <span className="usuario__nombre">
-            {user.full_name} · {labelOf(USER_ROLES, user.role)}
+          {/* `title`: en celular el nombre se recorta si es muy largo */}
+          <span className="usuario__nombre" title={identity}>
+            {identity}
           </span>
           <button className="btn btn--fantasma btn--chico" type="button" onClick={handleSignOut}>
             Cerrar sesión
