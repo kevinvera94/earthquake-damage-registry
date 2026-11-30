@@ -75,7 +75,7 @@
 | T-04d | Verificación post-despliegue y mantener activo | David Calambas | Finalizado | 2026-11-26 | #20 |
 | T-04e | Runbook de despliegue y reversión | David Calambas | En curso | 2026-11-29 | #21 |
 | T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
-| T-12 | UI: personas | David Calambas | En curso | 2026-11-30 | — |
+| T-12 | UI: personas | David Calambas | En curso | 2026-11-30 | #46 |
 | T-18 | Exportación a PDF | David Calambas | En curso | 2026-11-30 | #39 |
 | T-21 | Carga de datos en producción | David Calambas | Pendiente | — | — |
 | T-22a | Revisión de pruebas y cobertura (reasignada a Valentina Sepúlveda; ver su sección) | Valentina Sepúlveda | Pendiente | — | — |
