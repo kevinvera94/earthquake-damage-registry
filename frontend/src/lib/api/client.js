@@ -4,9 +4,9 @@ import { supabase } from '../supabase';
 
 const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 
-const NETWORK_ERROR = 'No fue posible conectar con el servidor. Intenta de nuevo en un momento.';
-const VALIDATION_ERROR = 'Hay datos inválidos. Revisa el formulario.';
-const UNKNOWN_ERROR = 'Ocurrió un error inesperado. Intenta de nuevo.';
+const NETWORK_ERROR = 'No fue posible conectar con el servidor. Intente de nuevo en un momento.';
+const VALIDATION_ERROR = 'Hay datos inválidos. Revise el formulario.';
+const UNKNOWN_ERROR = 'Ocurrió un error inesperado. Intente de nuevo.';
 
 /** Error de la API: `status` HTTP (0 si no hubo conexión) y `detail` en español. */
 export class ApiError extends Error {

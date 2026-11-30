@@ -18,7 +18,7 @@ export default function ExportBuildingPdf({ building }) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (failure) {
-      setError(failure.detail ?? 'No fue posible descargar el PDF. Intenta de nuevo.');
+      setError(failure.detail ?? 'No fue posible descargar el PDF. Intente de nuevo.');
     } finally {
       setDownloading(false);
     }
