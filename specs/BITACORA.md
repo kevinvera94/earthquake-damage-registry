@@ -54,7 +54,7 @@
 |---|---|---|---|---|---|
 | T-02 | Esqueleto del frontend y archivos compartidos (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #10 |
 | T-07 | API de edificaciones *(referencia)* | Valentina Sepúlveda | En curso | 2026-11-27 | — |
-| T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Pendiente | — | — |
+| T-10 | UI: buscar y crear/editar edificación *(referencia)* | Valentina Sepúlveda | Finalizado | 2026-11-29 | #23 |
 | T-08 | API de inspecciones | Valentina Sepúlveda | Pendiente | — | — |
 | T-11 | UI: ficha e inspección | Valentina Sepúlveda | Pendiente | — | — |
 | T-14 | API de consulta con filtros | Valentina Sepúlveda | Pendiente | — | — |
@@ -70,8 +70,8 @@
 | T-04b | Despliegue del backend y del frontend (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #14, #15 |
 | T-04c | Pipeline CI/CD y protección de `main` (reasignada a Kevin Vera; ver su sección) | Kevin Vera | Finalizado | 2026-11-26 | #16 |
 | T-04d | Verificación post-despliegue y mantener activo | David Calambas | Finalizado | 2026-11-26 | #20 |
-| T-04e | Runbook de despliegue y reversión | David Calambas | En curso | 2026-11-26 | #21 |
-| T-09 | API de personas | David Calambas | Pendiente | — | — |
+| T-04e | Runbook de despliegue y reversión | David Calambas | En curso | 2026-11-29 | #21 |
+| T-09 | API de personas | David Calambas | Finalizado | 2026-11-29 | #24 |
 | T-12 | UI: personas | David Calambas | Pendiente | — | — |
 | T-18 | Exportación a PDF | David Calambas | Pendiente | — | — |
 | T-21 | Carga de datos en producción | David Calambas | Pendiente | — | — |
