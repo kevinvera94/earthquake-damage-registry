@@ -2,9 +2,48 @@
 // de verdad de la consulta: se puede compartir y recargar (T-15). Las claves son las mismas de
 // `GET /api/buildings` (API §3.2).
 import { buildQuery } from './api/client';
+import {
+  AGE_RANGES,
+  COMUNAS,
+  NO_STICKER,
+  POPULATION_TYPES,
+  SECTORS,
+  SPECIAL_CONDITIONS,
+  STICKERS,
+  TENURES,
+} from './catalogs';
 
 // RF-04-02 CA-2: resultados de 20 en 20
 export const PAGE_SIZE = 20;
+// Topes de la API (T-14): página máxima y largo de los textos de búsqueda
+export const MAX_PAGE = 100_000;
+export const MAX_TEXT_LENGTH = 100;
+
+const valuesOf = (catalog) => new Set(catalog.map((item) => String(item.value)));
+const YES_NO = new Set(['true', 'false']);
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isIsoDate = (value) => ISO_DATE.test(value) && !Number.isNaN(Date.parse(value));
+
+// Valores que acepta cada filtro. Una URL compartida o editada a mano con otro valor se ignora
+// (queda en "Todos"), en lugar de mandar a la API algo que responde 422 sin pista en el formulario
+const ALLOWED = {
+  comuna: valuesOf(COMUNAS),
+  sector: valuesOf(SECTORS),
+  sticker: valuesOf([...STICKERS, NO_STICKER]),
+  is_insured: YES_NO,
+  has_mortgage: YES_NO,
+  has_leasing: YES_NO,
+  tenure: valuesOf(TENURES),
+  age_range: valuesOf(AGE_RANGES),
+  special_condition: valuesOf(SPECIAL_CONDITIONS),
+  population_type: valuesOf(POPULATION_TYPES),
+};
+
+function isAllowed(key, value) {
+  if (ALLOWED[key]) return ALLOWED[key].has(value);
+  if (key === 'inspected_from' || key === 'inspected_to') return isIsoDate(value);
+  return value.length <= MAX_TEXT_LENGTH;
+}
 
 /** Filtros sin valor: todo vacío = "Todos" / "Indiferente" (RF-04-01 CA-3). */
 export const EMPTY_FILTERS = Object.freeze({
@@ -33,22 +72,22 @@ const clean = (value) => (typeof value === 'string' ? value.trim() : value);
 
 /**
  * Lee `{ filters, page }` del query string (`?comuna=3&sticker=red&page=2` o un
- * `URLSearchParams`). Ignora las claves desconocidas: la API las rechazaría con 422. Una página
- * ausente o inválida es la 1.
+ * `URLSearchParams`). Ignora las claves desconocidas y los valores que la API rechazaría con
+ * 422. Una página ausente o inválida es la 1; una mayor que el tope de la API, el tope.
  */
 export function parseSearch(search) {
   const params = search instanceof URLSearchParams ? search : new URLSearchParams(search);
   const filters = { ...EMPTY_FILTERS };
   FILTER_KEYS.forEach((key) => {
     if (LIST_KEYS.has(key)) {
-      filters[key] = [...new Set(params.getAll(key).filter(Boolean))];
+      filters[key] = [...new Set(params.getAll(key).filter((v) => isAllowed(key, v)))];
     } else {
-      // Sin recortar: la URL refleja lo que se está escribiendo ("San " antes de "San Antonio")
-      filters[key] = params.get(key) ?? '';
+      const value = params.get(key) ?? '';
+      filters[key] = value && isAllowed(key, value) ? value : '';
     }
   });
   const page = Number(params.get('page'));
-  return { filters, page: Number.isInteger(page) && page >= 1 ? page : 1 };
+  return { filters, page: Number.isInteger(page) && page >= 1 ? Math.min(page, MAX_PAGE) : 1 };
 }
 
 /** Query string para la URL: omite los filtros vacíos y la página 1. `''` si no hay nada. */
@@ -72,13 +111,6 @@ export function hasActiveFilters(filters) {
 export function toApiQuery(filters, page = 1) {
   const active = Object.entries(activeFilters(filters)).map(([key, value]) => [key, clean(value)]);
   return { ...Object.fromEntries(active), page, page_size: PAGE_SIZE };
-}
-
-/** El rango de fechas no puede ir al revés (la API responde 422). `''` si está bien. */
-export function validateFilters(filters) {
-  const { inspected_from: from, inspected_to: to } = filters;
-  if (from && to && from > to) return 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
-  return '';
 }
 
 /** Número de páginas para `total` resultados (al menos 1). */

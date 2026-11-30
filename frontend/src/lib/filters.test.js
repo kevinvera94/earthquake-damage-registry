@@ -9,8 +9,8 @@ import {
   parseSearch,
   toApiQuery,
   toSearch,
+  MAX_PAGE,
   totalPages,
-  validateFilters,
 } from './filters';
 
 const someFilters = {
@@ -62,8 +62,44 @@ describe('parseSearch', () => {
     expect(filters).toEqual({ ...EMPTY_FILTERS, comuna: '3' });
   });
 
-  it('quita stickers vacíos o repetidos', () => {
-    expect(parseSearch('?sticker=red&sticker=&sticker=red').filters.sticker).toEqual(['red']);
+  it.each([
+    ['comuna', '99'],
+    ['comuna', 'tres'],
+    ['sector', 'salud'],
+    ['is_insured', 'si'],
+    ['tenure', 'inquilino'],
+    ['age_range', '18-60'],
+    ['special_condition', 'none'],
+    ['population_type', 'civil'],
+    ['inspected_from', '01/09/2026'],
+    ['inspected_to', '2026-13-45'],
+    ['neighborhood', 'x'.repeat(101)],
+  ])('ignora un valor que la API rechazaría: %s=%s', (key, value) => {
+    const params = new URLSearchParams({ [key]: value });
+    expect(parseSearch(params).filters).toEqual(EMPTY_FILTERS);
+  });
+
+  it('acepta los valores de los catálogos, incluida la comuna rural (0)', () => {
+    const { filters } = parseSearch('?comuna=0&sector=health&special_condition=special_need');
+    expect(filters).toMatchObject({
+      comuna: '0',
+      sector: 'health',
+      special_condition: 'special_need',
+    });
+  });
+
+  it('limita la página al tope de la API', () => {
+    expect(parseSearch('?page=200000').page).toBe(MAX_PAGE);
+  });
+
+  it('quita stickers inválidos, vacíos o repetidos', () => {
+    expect(parseSearch('?sticker=red&sticker=purple&sticker=&sticker=red').filters.sticker).toEqual(
+      ['red'],
+    );
+  });
+
+  it('acepta "Sin inspeccionar" (none) junto a los colores', () => {
+    expect(parseSearch('?sticker=none&sticker=green').filters.sticker).toEqual(['none', 'green']);
   });
 
   it('conserva los espacios mientras se escribe (la URL es la fuente de verdad)', () => {
@@ -114,29 +150,6 @@ describe('toApiQuery', () => {
 
   it('sin filtros pide la primera página de todas (RF-04-01 CA-3)', () => {
     expect(toApiQuery(EMPTY_FILTERS)).toEqual({ page: 1, page_size: 20 });
-  });
-});
-
-describe('validateFilters', () => {
-  it('acepta un rango en orden o un solo extremo', () => {
-    expect(validateFilters({ ...EMPTY_FILTERS, inspected_from: '2026-09-01' })).toBe('');
-    expect(
-      validateFilters({
-        ...EMPTY_FILTERS,
-        inspected_from: '2026-09-01',
-        inspected_to: '2026-09-01',
-      }),
-    ).toBe('');
-  });
-
-  it('rechaza "desde" posterior a "hasta"', () => {
-    expect(
-      validateFilters({
-        ...EMPTY_FILTERS,
-        inspected_from: '2026-10-02',
-        inspected_to: '2026-10-01',
-      }),
-    ).toMatch(/posterior/);
   });
 });
 
