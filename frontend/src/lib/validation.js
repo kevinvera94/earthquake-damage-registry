@@ -136,3 +136,18 @@ export function validateDateRange(from, to) {
   if (from && to && from > to) return 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
   return '';
 }
+
+// ---------------------------------------------------------------------------
+// Inicio de sesión (T-06, MOD-01)
+// ---------------------------------------------------------------------------
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** RF-01-01: correo con forma válida y contraseña obligatoria. Devuelve `{ campo: mensaje }`. */
+export function validateLogin({ email, password }) {
+  const errors = {};
+  if (!email?.trim()) errors.email = 'Escriba su correo.';
+  else if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Escriba un correo válido.';
+  if (!password) errors.password = 'Escriba su contraseña.';
+  return errors;
+}
