@@ -1,8 +1,9 @@
 // Ficha de la edificación (RF-04-03, RF-02-05) y registro de inspecciones (RF-02-04). Estructura
 // del mockup (`pintarFicha`): datos, cobertura, sticker vigente e historial. Las personas las
-// agrega T-12 y la exportación a PDF, T-18.
+// agrega T-12.
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import ExportBuildingPdf from '../components/ExportBuildingPdf';
 import InspectionDialog from '../components/InspectionDialog';
 import StickerBadge from '../components/StickerBadge';
 import { useAsync } from '../hooks/useAsync';
@@ -116,6 +117,7 @@ export default function BuildingDetail() {
           <button className="btn btn--secundario" type="button" onClick={openInspection}>
             {reinspection ? 'Registrar reinspección' : 'Registrar inspección'}
           </button>
+          <ExportBuildingPdf key={building.id} building={building} />
         </div>
       </div>
 
